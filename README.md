@@ -143,8 +143,8 @@ Login Google memerlukan konfigurasi OAuth milik pemilik aplikasi:
    tambahkan akun Google yang akan dipakai sebagai pengguna uji.
 3. Buat OAuth Client ID tipe **Android** dengan package
    `com.sah_project_one` dan SHA-1 debug:
-   `E0:21:BF:56:2F:79:15:F4:CF:EC:D6:36:D6:3A:B6:67:AF:F5:DB:42`.
-4. Gunakan OAuth Client ID tipe **Web application** sebagai
+   
+5. Gunakan OAuth Client ID tipe **Web application** sebagai
    `GOOGLE_SERVER_CLIENT_ID` saat menjalankan aplikasi.
 
 Untuk rilis yang ditandatangani dengan key berbeda, daftarkan juga SHA-1 dari
