@@ -430,14 +430,50 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
    - Tambahkan atau jalankan tes terfokus yang sesuai (`test/` untuk Flutter/SQLite dan `android/app/src/test/` untuk native Kotlin).
    - Perbarui README dan PRD saat aturan bisnis, migrasi, package, batas platform, atau format backup berubah. Jangan mendokumentasikan fitur yang hanya direncanakan seolah sudah tersedia.
 
-## 6. Rencana Pengembangan (Backlog Fitur Baru)
+## 6. Rencana Pengembang - Fitur Tampilan Transaksi Harian
 
-> Kosong secara sengaja; isi saat ada fitur baru yang sudah disepakati. Jangan menganggap poin template sebagai komitmen roadmap.
+- **Nama fitur:** Tampilan Langsung Bulan Berjalan & Pengelompokan Accordion Tahun/Bulan pada Tab Transaksi Harian
+- **Tujuan/pengguna:** Memudahkan akses cepat ke transaksi bulan berjalan sekaligus merapikan riwayat bulan-bulan sebelumnya ke dalam dropdown bertingkat per Tahun dan per Bulan.
+- **Aturan bisnis dan kriteria penerimaan:**
+  - **Bulan Berjalan (Tampil Langsung):** Seluruh transaksi pada bulan dan tahun berjalan (sesuai tanggal sistem perangkat saat ini) ditampilkan langsung di bagian paling atas daftar **tanpa** dibungkus dropdown Tahun maupun dropdown Bulan.
+  - **Riwayat (Dropdown):** Transaksi di luar bulan berjalan dikelompokkan berdasarkan tahun dan bulan, diurutkan terbaru ke terlama.
+    - Bulan lain dalam tahun berjalan tampil sebagai dropdown Bulan langsung, tanpa dropdown Tahun.
+    - Tahun lainnya tampil sebagai dropdown Tahun yang berisi dropdown Bulan.
+  - Header Tahun dan header Bulan menampilkan ringkasan singkat (jumlah transaksi serta total pemasukan/pengeluaran periode tersebut) saat dropdown dibuka, rata kiri dengan ikon untuk setiap baris.
+  - **Perilaku Eksklusif (Single-Open Accordion):**
+    - Pada level **Tahun**: hanya satu tahun yang terbuka dalam satu waktu (membuka tahun lain otomatis menutup tahun sebelumnya). Default saat halaman dibuka: semua dropdown tertutup (atau tahun terbaru non-bulan-berjalan tertutup agar fokus ke bulan berjalan di atas).
+    - Pada level **Bulan**: hanya satu bulan yang terbuka dalam satu waktu (jika membuka bulan B, dropdown bulan A yang sebelumnya dibuka otomatis menutup).
+  - Pengelompokan mengikuti filter rentang tanggal dan mempertahankan aksi ketuk detail transaksi. Transaksi bertanggal tidak valid ditampilkan terpisah tanpa filter tanggal.
+  - Tab transaksi harian saat ini belum menyediakan filter rekening.
+- **Perubahan database/migrasi (jika ada):** Tidak ada (murni pengelompokan UI di memori dari data `transaksi` yang sudah dimuat).
+- **Perubahan format backup/kompatibilitas (jika ada):** Tidak ada.
+- **Target file UI dan logic:**
+  - `lib/halaman_utama/transaksi_harian.dart` (pemisahan transaksi bulan berjalan vs arsip tahun/bulan, serta tampilan accordion).
+  - `lib/halaman_utama.dart` (state `_tahunTerbuka` dan `_bulanTerbukaKey` di `_HalamanUtamaState`).
+  - `lib/label_aplikasi.dart` (penambahan label teks baru jika diperlukan, seperti header bagian arsip/bulan berjalan).
+- **Tes yang diperlukan:** Widget test untuk memverifikasi transaksi bulan berjalan tampil langsung, bulan lain tahun berjalan tanpa dropdown tahun, tahun lainnya bertingkat, serta perilaku satu bulan terbuka.
 
-- **Nama fitur:**
-  - **Tujuan/pengguna:**
-  - **Aturan bisnis dan kriteria penerimaan:**
-  - **Perubahan database/migrasi (jika ada):**
-  - **Perubahan format backup/kompatibilitas (jika ada):**
-  - **Target file UI dan logic:**
-  - **Tes yang diperlukan:**
+## 7. Grafik Progres Pelunasan Hutang & Piutang
+
+- **Nama fitur:** Grafik Perbandingan Sudah Dibayar vs Sisa Tagihan (Hutang & Piutang)
+- **Tujuan/pengguna:** Memberikan visualisasi cepat bagi pengguna mengenai seberapa besar porsi hutang/piutang (baik cicilan maupun non-cicilan) yang sudah dilunasi dibandingkan sisa tagihan yang masih berjalan.
+- **Aturan bisnis dan kriteria penerimaan:**
+  - **Penempatan:** Grafik ditampilkan di bawah total Hutang dan Piutang pada Tab Hutang (`lib/halaman_utama/tab_hutang.dart`), serta progress bar ringkas pada halaman Detail Orang (`lib/halaman_utama/detail_orang.dart`), terpisah dari Dashboard utama agar tetap menjaga aturan pengecualian arus kas hutang/piutang dari analitik rutin.
+  - **Sinkronisasi Jenis (Hutang / Piutang):** Pemilih jenis pada grafik menentukan Hutang atau Piutang; grafik mencakup seluruh kelompok dan siklus termasuk yang lunas, tanpa mengubah filter status daftar.
+  - **Rumus Perhitungan:**
+    - **Total Kewajiban/Tagihan:** Total pokok transaksi (`nominal`) ditambah total `bunga_cicilan` (jika ada).
+    - **Sudah Dibayar:** Akumulasi seluruh `angsuran` (termasuk uang muka yang tercatat), `pembayaran_kelompok`, dan selisih tagihan yang ditandai lunas manual. Pelunasan manual bukan arus uang.
+    - **Sisa Tagihan:** Mengikuti aturan saldo pada bagian 4.2: pembayaran kelompok mengurangi sisa non-cicilan dalam siklus yang sama, tetapi kredit non-cicilan tidak mengurangi cicilan atau siklus lain. Kredit ditampilkan terpisah dan tidak mengurangi sisa kelompok lain.
+    - Persentase membandingkan nilai sudah dibayar (termasuk kredit dan pelunasan manual) terhadap jumlah sudah dibayar ditambah sisa tagihan; kredit dan pelunasan manual diberi keterangan.
+  - **Visualisasi & Animasi:**
+    - Tab Hutang menampilkan **Diagram Donat (Donut Chart)** perbandingan proporsi *Sudah Dibayar* vs *Sisa Tagihan* lengkap dengan persentase pelunasan di tengah donat, nominal masing-masing, serta menghormati pengaturan sistem *reduce motion* (sama seperti komponen grafik di `lib/komponen_bersama.dart`).
+    - Halaman Detail Orang menampilkan **Horizontal Progress Bar** di bawah angka ringkasan kelompok/siklus yang sedang dibuka.
+    - Jika total tagihan bernilai `0` (belum ada catatan), grafik menampilkan kondisi kosong (*empty state*) tanpa pembagian nol (*division by zero*).
+- **Perubahan database/migrasi (jika ada):** Tidak ada (dihitung dari data `transaksi`, `angsuran`, dan `pembayaran_kelompok` yang sudah dimuat).
+- **Perubahan format backup/kompatibilitas (jika ada):** Tidak ada.
+- **Target file UI dan logic:**
+  - `lib/halaman_utama/tab_hutang.dart` (kartu grafik donat ringkasan global Hutang/Piutang).
+  - `lib/halaman_utama/detail_orang.dart` (indikator progress bar pelunasan per kelompok/siklus).
+  - `lib/komponen_bersama.dart` (memanfaatkan atau memperluas komponen animasi grafik donat yang sudah ada).
+  - `lib/label_aplikasi.dart` (penambahan label teks baru dalam bahasa Indonesia `id` dan Inggris `en`).
+- **Tes yang diperlukan:** Widget test untuk memastikan: (1) grafik menghitung rasio *Sudah Dibayar* vs *Sisa* dengan akurat (termasuk kasus DP, cicilan, pembayaran kelompok, dan kredit kelebihan bayar), (2) grafik berubah saat beralih antara Hutang dan Piutang, dan (3) tidak error saat total tagihan masih 0.
