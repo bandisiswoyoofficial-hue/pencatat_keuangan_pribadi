@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "R8AIGF004092V7W",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file=.vscode/firebase.local.json"
+      ]
+    }
+  ]
+}
