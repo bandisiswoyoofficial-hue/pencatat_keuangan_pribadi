@@ -82,7 +82,11 @@ class _HalamanDaftarProdukState extends State<_HalamanDaftarProduk> {
         absorbing: _memproses,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text.label('Daftar Produk'),
+            automaticallyImplyLeading: false,
+            title: judulAppBarBerikon(
+              Icons.inventory_2_outlined,
+              const Text.label('Daftar Produk'),
+            ),
             actions: [
               IconButton(
                 key: const Key('tambah-produk'),

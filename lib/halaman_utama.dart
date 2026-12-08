@@ -90,6 +90,8 @@ class _HalamanUtamaState extends State<HalamanUtama>
   List<Map<String, dynamic>> _semuaTransfer = [];
   List<Map<String, dynamic>> _kategoriBuatan = [];
   List<Map<String, dynamic>> _penjualan = [];
+  bool _memilihPenjualan = false;
+  final Set<int> _penjualanTerpilih = {};
   List<Map<String, dynamic>> _produkJualan = [];
   bool _memuatUlangKatalog = false;
   bool _modeToko = false;

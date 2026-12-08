@@ -207,7 +207,7 @@ void main() {
 
       final backup = await helper.buatDataCadangan();
       final backupData = jsonDecode(backup) as Map<String, dynamic>;
-      expect(backupData['versi'], 7);
+      expect(backupData['versi'], 8);
       expect(backupData['kategori_buatan'], hasLength(2));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(AplikasiKeuangan(keamanan: keamanan));

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -21,6 +22,7 @@ import 'google_drive_backup.dart';
 import 'layanan_auto_backup.dart';
 import 'ikon_judul_appbar.dart';
 import 'localization.dart';
+import 'struk_toko.dart';
 import 'user_account_service.dart';
 import 'user_menu.dart';
 
@@ -191,6 +193,7 @@ class _AplikasiKeuanganState extends State<AplikasiKeuangan> {
         brightness: brightness,
       ),
       useMaterial3: true,
+      appBarTheme: const AppBarTheme(centerTitle: false, titleSpacing: 16),
       fontFamily: switch (_jenisHuruf) {
         'serif' => 'serif',
         'monospace' => 'monospace',

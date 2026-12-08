@@ -5,6 +5,28 @@ tersedia, sehingga daftar ini disusun dari PRD, README, dan riwayat pengerjaan
 yang tersedia; kelengkapannya terhadap seluruh perubahan sejak versi tersebut
 tidak dapat dipastikan.
 
+## [Belum Dirilis]
+
+### Ditambahkan
+
+- Pratinjau struk dengan header dan footer yang dapat diatur, berbagi sebagai
+  PNG, serta cetak thermal Bluetooth 58mm dan 80mm. Printer terakhir dicoba
+  otomatis; ukuran kertas dapat dideteksi saat memilih printer atau diubah.
+- Struk gabungan multi-produk dari daftar penjualan yang disimpan atomik atau
+  pilihan beberapa transaksi riwayat, dengan subtotal, Grand Total, dan
+  ringkasan status pembayaran.
+- SN opsional per produk melalui formulir penjualan; SN tersimpan bersama
+  transaksi dan ditampilkan pada struk.
+- Akses struk dari riwayat, pilihan setelah penyimpanan, dan pengaturan untuk
+  otomatis membuka struk setelah simpan.
+
+### Diubah
+
+- Migrasi SQLite ke versi 26 menambahkan kolom SN pada penjualan.
+- Format backup menjadi versi 8 untuk menyertakan SN. Backup versi 1–7 tetap
+  dapat dipulihkan dengan SN kosong; backup versi 8 tidak dapat dipulihkan oleh
+  aplikasi versi lama.
+
 ## [3.0.0+3]
 
 ### Ditambahkan

@@ -139,6 +139,7 @@ extension _PembayaranTagihan on _HalamanUtamaState {
                     terbaru['jenis'] != 'piutang')) {
               return Scaffold(
                 appBar: AppBar(
+                  automaticallyImplyLeading: false,
                   title: judulAppBarBerikon(
                     Icons.receipt_long_outlined,
                     const Text.label('Detail Transaksi'),

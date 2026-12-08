@@ -9,10 +9,88 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 import 'package:pencatat_keuangan_pribadi/app_security.dart';
 import 'package:pencatat_keuangan_pribadi/google_drive_backup.dart';
+import 'package:pencatat_keuangan_pribadi/struk_toko.dart';
 import 'package:pencatat_keuangan_pribadi/user_account_service.dart';
 import 'package:pencatat_keuangan_pribadi/user_menu.dart';
 
 void main() {
+  testWidgets(
+    'menu pengguna menyimpan pengaturan header untuk pratinjau struk',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HalamanMenuPengguna(
+            keamanan: AppSecurityService(penyimpanan: _Penyimpanan()),
+            layananGoogle: _Cadangan(),
+            layananAkun: _FakeLayananAkunPengguna(),
+            perbaruiKeamanan: () async {},
+            muatUlangData: () async {},
+            bahasa: 'id',
+            tema: 'system',
+            ukuranTeks: 'normal',
+            jenisHuruf: 'default',
+            simpanPengaturan: ({
+              required bahasa,
+              required tema,
+              required ukuranTeks,
+              required jenisHuruf,
+            }) async {},
+          ),
+        ),
+      );
+      final menu = find.byKey(const Key('menu-pengaturan-struk'));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('nama-toko-struk')),
+        'Toko Menu',
+      );
+      await tester.enterText(
+        find.byKey(const Key('alamat-toko-struk')),
+        'Alamat Menu',
+      );
+      await tester.enterText(
+        find.byKey(const Key('telepon-toko-struk')),
+        '081111',
+      );
+      await tester.enterText(
+        find.byKey(const Key('kaki-struk')),
+        'Sampai jumpa',
+      );
+      await tester.tap(find.byKey(const Key('simpan-profil-struk')));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HalamanStrukToko(
+            daftarPenjualan: [
+              {
+                'id': 1,
+                'produk': 'Produk',
+                'qty': 1,
+                'harga_jual': 100,
+                'status_lunas': 1,
+                'tanggal': '2026-12-01',
+                'dibuat_pada': '2026-12-01T04:30:00Z',
+              },
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final teks in [
+        'Toko Menu',
+        'Alamat Menu',
+        '081111',
+        'Sampai jumpa',
+      ]) {
+        expect(find.text(teks), findsOneWidget);
+      }
+    },
+  );
+
   test('profile cache persists locally and is isolated by account', () async {
     final penyimpanan = _Penyimpanan();
     final pertama = PenyimpananProfilLokal(penyimpanan: penyimpanan);
@@ -124,7 +202,7 @@ void main() {
       (tester.widget<Image>(ikonProfil).image as FileImage).file.path,
       fotoPath,
     );
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await _tungguIo(tester);
     expect(
       (tester.widget<Image>(gambarMenu()).image as FileImage).file.path,
@@ -138,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(keluar);
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await _tungguIo(tester);
     expect(gambarMenu(), findsNothing);
     expect(
@@ -361,7 +439,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-restore-google')));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await _tungguIo(tester);
     await tester.drag(
       find.byKey(const Key('daftar-data-pengguna')),
@@ -752,13 +830,13 @@ void main() {
       '08123456789',
     );
     await tester.pump();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Unsaved changes'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nomor-telepon-pengguna')), findsOneWidget);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('buang-perubahan-profil')));
     await tester.pumpAndSettle();

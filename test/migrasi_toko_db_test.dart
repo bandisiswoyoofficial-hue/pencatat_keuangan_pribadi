@@ -6,7 +6,7 @@ import 'package:pencatat_keuangan_pribadi/db_helper.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  test('migrasi v23 ke v25 mempertahankan data', () async {
+  test('migrasi v23 ke v26 mempertahankan data', () async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     final direktori = await Directory.systemTemp.createTemp('migrasi_toko_');
@@ -33,7 +33,7 @@ void main() {
       await db.close();
       await direktori.delete(recursive: true);
     });
-    expect(await db.getVersion(), 25);
+    expect(await db.getVersion(), 26);
     expect((await db.query('transaksi')).single['judul'], 'Lama');
     expect(await db.query('produk_jualan'), isEmpty);
     expect(await db.query('penjualan'), isEmpty);

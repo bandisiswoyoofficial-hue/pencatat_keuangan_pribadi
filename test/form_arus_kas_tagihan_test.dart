@@ -236,7 +236,7 @@ void main() {
         expect(pembayaran['bukti_pembayaran'], buktiAktif);
         expect(await saldo(), jenis == 'hutang' ? 480 : 520);
         final backup = await helper.buatDataCadangan();
-        expect((jsonDecode(backup) as Map<String, dynamic>)['versi'], 7);
+        expect((jsonDecode(backup) as Map<String, dynamic>)['versi'], 8);
         final rusak = jsonDecode(backup) as Map<String, dynamic>;
         (rusak['pembayaran_kelompok'] as List).single['bukti_pembayaran'] =
             'bukan-base64';
@@ -460,7 +460,7 @@ void main() {
           () => tester.widget<CheckboxListTile>(checkbox).value == true,
         );
         expect(await saldo(), jenis == 'hutang' ? 460 : 540);
-        await tester.tap(find.byType(BackButton));
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await tester.tap(bayar);
         await tester.pumpAndSettle();

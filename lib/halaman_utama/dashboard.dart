@@ -155,6 +155,33 @@ extension _DashboardHalamanUtama on _HalamanUtamaState {
           }
         }
 
+        Widget keterangan(_PosisiKeteranganGrafik item) {
+          final titik = Icon(
+            Icons.circle,
+            key: ValueKey('titik-grafik-${ringkasan[item.index].label}'),
+            size: 6,
+            color: warna[item.index],
+          );
+          final teks = Flexible(
+            child: Text(
+              ringkasan[item.index].label,
+              key: ValueKey('grafik-keterangan-${ringkasan[item.index].label}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11),
+            ),
+          );
+          return Row(
+            textDirection: ui.TextDirection.ltr,
+            mainAxisAlignment: item.kanan
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.end,
+            children: item.kanan
+                ? [titik, const SizedBox(width: 4), teks]
+                : [teks, const SizedBox(width: 4), titik],
+          );
+        }
+
         return SizedBox(
           height: tinggi,
           child: Stack(
@@ -183,23 +210,7 @@ extension _DashboardHalamanUtama on _HalamanUtamaState {
                   height: 28,
                   child: FadeTransition(
                     opacity: animasi,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: item.kanan
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          ringkasan[item.index].label,
-                          key: ValueKey(
-                            'grafik-keterangan-${ringkasan[item.index].label}',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                      ],
-                    ),
+                    child: keterangan(item),
                   ),
                 ),
             ],

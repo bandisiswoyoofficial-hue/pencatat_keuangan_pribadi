@@ -2,6 +2,139 @@
 // Contoh: 'Simpan': (id: 'Catat', en: 'Save'),
 // Beberapa label digunakan di lebih dari satu tempat.
 const labelAplikasi = <String, ({String id, String en})>{
+  'Struk': (id: 'Struk', en: 'Receipt'),
+  'Pratinjau Struk': (id: 'Pratinjau Struk', en: 'Receipt preview'),
+  'Atur Header Struk': (id: 'Atur Header Struk', en: 'Set receipt header'),
+  'Alamat': (id: 'Alamat', en: 'Address'),
+  'No. HP/WA': (id: 'No. HP/WA', en: 'Phone / WhatsApp'),
+  'Catatan Kaki (Footer)': (id: 'Catatan Kaki (Footer)', en: 'Footer note'),
+  'Nama, alamat, HP/WA, dan catatan kaki': (
+    id: 'Nama, alamat, HP/WA, dan catatan kaki',
+    en: 'Name, address, phone / WhatsApp, and footer',
+  ),
+  'Profil pengguna gagal dimuat untuk struk.': (
+    id: 'Profil pengguna gagal dimuat untuk struk.',
+    en: 'Could not load the user profile for the receipt.',
+  ),
+  'Header & Catatan Kaki Struk': (
+    id: 'Header & Catatan Kaki Struk',
+    en: 'Receipt header & footer',
+  ),
+  'Nama Toko': (id: 'Nama Toko', en: 'Shop name'),
+  'Alamat / HP Toko': (id: 'Alamat / HP Toko', en: 'Shop address / phone'),
+  'Catatan Kaki Struk': (id: 'Catatan Kaki Struk', en: 'Receipt footer'),
+  'No. Transaksi': (id: 'No. Transaksi', en: 'Transaction no.'),
+  'Tanggal & Waktu': (id: 'Tanggal & Waktu', en: 'Date & time'),
+  'Status': (id: 'Status', en: 'Status'),
+  'Dibayar (Lunas)': (id: 'Dibayar (Lunas)', en: 'Paid'),
+  'Sisa Bon (Kasbon)': (id: 'Sisa Bon (Kasbon)', en: 'Credit balance'),
+  'KASBON': (id: 'KASBON', en: 'ON CREDIT'),
+  'SEBAGIAN BON': (id: 'SEBAGIAN BON', en: 'PARTLY ON CREDIT'),
+  'SN': (id: 'SN', en: 'SN'),
+  'Gunakan SN': (id: 'Gunakan SN', en: 'Include SN'),
+  'Waktu pencatatan': (id: 'Waktu pencatatan', en: 'Recorded at'),
+  'Qty': (id: 'Qty', en: 'Qty'),
+  'Harga Satuan': (id: 'Harga Satuan', en: 'Unit price'),
+  'Total Bayar': (id: 'Total Bayar', en: 'Total'),
+  'Subtotal': (id: 'Subtotal', en: 'Subtotal'),
+  'Grand Total': (id: 'Grand Total', en: 'Grand total'),
+  '+ Tambah ke Daftar': (id: '+ Tambah ke Daftar', en: '+ Add to List'),
+  'Daftar Penjualan': (id: 'Daftar Penjualan', en: 'Sales list'),
+  'Pilih Banyak': (id: 'Pilih Banyak', en: 'Select multiple'),
+  'Struk Terpilih': (id: 'Struk Terpilih', en: 'Selected receipt'),
+  'Penjualan terpilih tidak lagi tersedia.': (
+    id: 'Penjualan terpilih tidak lagi tersedia.',
+    en: 'A selected sale is no longer available.',
+  ),
+  'LUNAS': (id: 'LUNAS', en: 'PAID'),
+  'BELUM LUNAS (KASBON)': (id: 'BELUM LUNAS (KASBON)', en: 'UNPAID (CREDIT)'),
+  'Bagikan Struk (PNG)': (id: 'Bagikan Struk (PNG)', en: 'Share receipt (PNG)'),
+  'Ukuran Kertas': (id: 'Ukuran Kertas', en: 'Paper size'),
+  'Ukuran kertas gagal dimuat.': (
+    id: 'Ukuran kertas gagal dimuat.',
+    en: 'Could not load paper size.',
+  ),
+  'Ukuran kertas gagal disimpan.': (
+    id: 'Ukuran kertas gagal disimpan.',
+    en: 'Could not save paper size.',
+  ),
+  'Cetak Bluetooth': (id: 'Cetak Bluetooth', en: 'Bluetooth print'),
+  'Pilih Printer Bluetooth': (
+    id: 'Pilih Printer Bluetooth',
+    en: 'Select Bluetooth printer',
+  ),
+  'Printer terakhir gagal terhubung. Pilih printer.': (
+    id: 'Printer terakhir gagal terhubung. Pilih printer.',
+    en: 'Could not connect to the last printer. Select a printer.',
+  ),
+  'Printer terhubung.': (id: 'Printer terhubung.', en: 'Printer connected.'),
+  'Cetak Bluetooth (58mm)': (
+    id: 'Cetak Bluetooth (58mm)',
+    en: 'Bluetooth print (58mm)',
+  ),
+  'Penjualan tersimpan': (id: 'Penjualan tersimpan', en: 'Sale saved'),
+  'Otomatis Buka Struk Setelah Simpan': (
+    id: 'Otomatis Buka Struk Setelah Simpan',
+    en: 'Automatically open receipt after saving',
+  ),
+  'Buka / Cetak Struk': (id: 'Buka / Cetak Struk', en: 'Open / Print receipt'),
+  'Selesai': (id: 'Selesai', en: 'Done'),
+  'Penjualan tersimpan, tetapi struk gagal dibuka.': (
+    id: 'Penjualan tersimpan, tetapi struk gagal dibuka.',
+    en: 'The sale was saved, but the receipt could not be opened.',
+  ),
+  'Pengaturan struk otomatis gagal dimuat.': (
+    id: 'Pengaturan struk otomatis gagal dimuat.',
+    en: 'Could not load automatic receipt settings.',
+  ),
+  'Pengaturan struk otomatis gagal disimpan.': (
+    id: 'Pengaturan struk otomatis gagal disimpan.',
+    en: 'Could not save automatic receipt settings.',
+  ),
+  'Pengaturan struk otomatis gagal dimuat. Pilih tindakan secara manual.': (
+    id: 'Pengaturan struk otomatis gagal dimuat. Pilih tindakan secara manual.',
+    en: 'Could not load automatic receipt settings. Choose an action manually.',
+  ),
+  'Pilih printer terpasang': (
+    id: 'Pilih printer terpasang',
+    en: 'Choose a paired printer',
+  ),
+  'Pengaturan struk gagal dimuat.': (
+    id: 'Pengaturan struk gagal dimuat.',
+    en: 'Could not load receipt settings.',
+  ),
+  'Pengaturan struk gagal disimpan.': (
+    id: 'Pengaturan struk gagal disimpan.',
+    en: 'Could not save receipt settings.',
+  ),
+  'Struk gagal dibagikan.': (
+    id: 'Struk gagal dibagikan.',
+    en: 'Could not share the receipt.',
+  ),
+  'Cetak Bluetooth hanya tersedia di Android.': (
+    id: 'Cetak Bluetooth hanya tersedia di Android.',
+    en: 'Bluetooth printing is available on Android only.',
+  ),
+  'Izin Bluetooth diperlukan untuk mencetak.': (
+    id: 'Izin Bluetooth diperlukan untuk mencetak.',
+    en: 'Bluetooth permission is required to print.',
+  ),
+  'Aktifkan Bluetooth terlebih dahulu.': (
+    id: 'Aktifkan Bluetooth terlebih dahulu.',
+    en: 'Turn on Bluetooth first.',
+  ),
+  'Tidak ada perangkat Bluetooth terpasang.': (
+    id: 'Tidak ada perangkat Bluetooth terpasang.',
+    en: 'No paired Bluetooth devices found.',
+  ),
+  'Struk dikirim ke printer.': (
+    id: 'Struk dikirim ke printer.',
+    en: 'Receipt sent to printer.',
+  ),
+  'Struk gagal dicetak. Periksa printer Bluetooth.': (
+    id: 'Struk gagal dicetak. Periksa printer Bluetooth.',
+    en: 'Could not print the receipt. Check the Bluetooth printer.',
+  ),
   'Toko': (id: 'Toko', en: 'Shop'),
   'Data tersimpan, tetapi gagal dimuat ulang.': (
     id: 'Data tersimpan, tetapi gagal dimuat ulang.',
@@ -90,6 +223,7 @@ const labelAplikasi = <String, ({String id, String en})>{
     en: 'Changing to digital will remove the remaining stock.',
   ),
   'Jumlah': (id: 'Jumlah', en: 'Quantity'),
+  'Jumlah (Qty)': (id: 'Jumlah (Qty)', en: 'Quantity (Qty)'),
   'Total Jual': (id: 'Total Jual', en: 'Total sales'),
   'Potong rekening modal': (
     id: 'Potong rekening modal',

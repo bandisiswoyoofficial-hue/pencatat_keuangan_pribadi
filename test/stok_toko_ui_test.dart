@@ -92,6 +92,7 @@ void main() {
       await tunggu(
         () => find.byKey(Key('stok-produk-$kosong')).evaluate().isNotEmpty,
       );
+      expect(find.byType(BackButton), findsNothing);
       expect(find.text('Stok Habis: 0'), findsOneWidget);
 
       await tekan(const Key('tambah-produk'));
@@ -161,7 +162,7 @@ void main() {
         4,
       );
 
-      Navigator.of(tester.element(find.byKey(const Key('cari-produk')))).pop();
+      await tester.binding.handlePopRoute();
       await tester.pump();
       await tunggu(
         () =>
@@ -175,17 +176,12 @@ void main() {
       await isi(const Key('nama-produk-penjualan'), 'Kos');
       expect(find.textContaining('Stok Habis: 0'), findsOneWidget);
       await tekan(Key('saran-produk-$kosong'));
-      expect(
-        tester
-            .widget<SwitchListTile>(
-              find.byKey(const Key('potong-rekening-modal')),
-            )
-            .value,
-        isFalse,
-      );
+      expect(find.byKey(const Key('rekening-modal-toko')), findsNothing);
+      expect(find.byKey(const Key('potong-rekening-modal')), findsNothing);
       await tekan(const Key('simpan-penjualan'));
       expect(find.text('Stok produk tidak mencukupi.'), findsOneWidget);
       await isi(const Key('nama-produk-penjualan'), 'Pulsa');
+      expect(find.byKey(const Key('rekening-modal-toko')), findsOneWidget);
       expect(
         tester
             .widget<SwitchListTile>(
@@ -197,14 +193,8 @@ void main() {
       await isi(const Key('nama-produk-penjualan'), 'Buk');
       expect(find.textContaining('Sisa stok: 4'), findsOneWidget);
       await tekan(Key('saran-produk-$id'));
-      expect(
-        tester
-            .widget<SwitchListTile>(
-              find.byKey(const Key('potong-rekening-modal')),
-            )
-            .value,
-        isFalse,
-      );
+      expect(find.byKey(const Key('rekening-modal-toko')), findsNothing);
+      expect(find.byKey(const Key('potong-rekening-modal')), findsNothing);
       await isi(const Key('jumlah-penjualan'), '0');
       await tekan(const Key('simpan-penjualan'));
       expect(find.text('Isi data penjualan yang valid.'), findsOneWidget);
@@ -234,6 +224,13 @@ void main() {
       await tunggu(
         () => find.byKey(Key('penjualan-${sale['id']}')).evaluate().isNotEmpty,
       );
+      await tunggu(
+        () => find
+            .byKey(const Key('selesai-setelah-simpan'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      await tekan(const Key('selesai-setelah-simpan'));
       await tekan(Key('penjualan-${sale['id']}'));
       await tekan(Key('ubah-penjualan-${sale['id']}'));
       expect(find.text('Sisa stok: 4'), findsOneWidget);
@@ -245,7 +242,6 @@ void main() {
         '3',
       );
       await isi(const Key('jumlah-penjualan'), '4');
-      await tekan(const Key('potong-rekening-modal'));
       await tekan(const Key('simpan-penjualan'));
       await tunggu(
         () => find.byKey(const Key('simpan-penjualan')).evaluate().isEmpty,
@@ -254,8 +250,8 @@ void main() {
       expect(diedit['qty'], 4);
       expect(diedit['harga_modal'], 400);
       expect(diedit['harga_jual'], 640);
-      expect(diedit['potong_rekening_modal'], 1);
-      expect((await helper.ambilSemuaRekening()).single['saldo'], 940);
+      expect(diedit['potong_rekening_modal'], 0);
+      expect((await helper.ambilSemuaRekening()).single['saldo'], 1340);
       expect(
         (await helper.ambilSemuaProdukJualan()).singleWhere(
           (p) => p['id'] == id,
@@ -265,6 +261,13 @@ void main() {
       await tunggu(
         () => find.byKey(Key('penjualan-${sale['id']}')).evaluate().isNotEmpty,
       );
+      await tunggu(
+        () => find
+            .byKey(const Key('selesai-setelah-simpan'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      await tekan(const Key('selesai-setelah-simpan'));
       await tekan(const Key('daftar-produk'));
       await tunggu(
         () => find.byKey(Key('ubah-produk-$id')).evaluate().isNotEmpty,

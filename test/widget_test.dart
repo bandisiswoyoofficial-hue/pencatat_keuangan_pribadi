@@ -450,8 +450,33 @@ void main() {
       final warnaHeader = tester
           .widget<AppBar>(find.byType(AppBar))
           .backgroundColor;
+      final posisiIkon = tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byIcon(Icons.bar_chart),
+            ),
+          )
+          .dx;
+      final posisiJudul = tester.getTopLeft(find.text('Dashboard Laporan')).dx;
       await tester.tap(find.byKey(const Key('menu-pengguna')));
       await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Pengguna')).dx,
+        closeTo(posisiJudul, 0.1),
+      );
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(AppBar),
+                matching: find.byIcon(Icons.person_outline),
+              ),
+            )
+            .dx,
+        closeTo(posisiIkon, 0.1),
+      );
       expect(
         tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
         warnaHeader,
@@ -465,6 +490,11 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('menu-data-pengguna')));
       await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Data pengguna')).dx,
+        closeTo(posisiJudul, 0.1),
+      );
       expect(
         tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
         warnaHeader,
@@ -476,6 +506,12 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Pengguna'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Dashboard Laporan'), findsOneWidget);
     });
 
     testWidgets('colored navigation icons remain legible in $tema theme', (
@@ -788,6 +824,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-pengguna')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('menu-notifikasi-transaksi')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-notifikasi-transaksi')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('menu-aturan-notifikasi')));
@@ -1070,6 +1110,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('menu-pengguna')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('menu-about-aplikasi')),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Tentang Aplikasi'), findsOneWidget);
     await tester.tap(find.byKey(const Key('menu-about-aplikasi')));
     await tester.pumpAndSettle();
@@ -1165,6 +1210,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-pengguna')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('menu-about-aplikasi')),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('About Aplikasi'), findsOneWidget);
     await tester.tap(find.byKey(const Key('menu-about-aplikasi')));
     await tester.pumpAndSettle();
@@ -1336,7 +1386,7 @@ void main() {
       expect(_bacaMaxLines(teks), 1);
       expect(_bacaOverflow(teks), TextOverflow.ellipsis);
     }
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('grup-tagihan-budi-piutang')));
     await tester.pumpAndSettle();
@@ -2516,6 +2566,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final posisiIkonDashboard = tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byIcon(Icons.bar_chart),
+          ),
+        )
+        .dx;
+    final posisiJudulDashboard = tester
+        .getTopLeft(find.text('Dashboard Laporan'))
+        .dx;
     await tester.tap(find.text('Tahunan'));
     await tester.pumpAndSettle();
     final ringkasanBulanLalu = find.byKey(
@@ -2526,6 +2587,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('halaman-detail-rekap')), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+    expect(
+      tester.getTopLeft(find.byIcon(Icons.analytics_outlined)).dx,
+      closeTo(posisiIkonDashboard, 0.1),
+    );
+    expect(
+      tester.getTopLeft(find.text('Detail Rekap')).dx,
+      closeTo(posisiJudulDashboard, 0.1),
+    );
     final awalBulanLalu = DateTime(bulanLalu.year, bulanLalu.month);
     final akhirBulanLalu = DateTime(bulanLalu.year, bulanLalu.month + 1, 0);
     expect(
@@ -3093,7 +3163,20 @@ void main() {
     final posisi = <Rect>[];
     for (var i = 0; i < 12; i++) {
       final label = find.byKey(ValueKey('grafik-keterangan-Pengeluaran $i'));
+      final titik = find.byKey(ValueKey('titik-grafik-Pengeluaran $i'));
       expect(label, findsOneWidget);
+      expect(titik, findsOneWidget);
+      if (tester.getCenter(label).dx < tengah) {
+        expect(
+          tester.getTopRight(label).dx,
+          lessThan(tester.getTopLeft(titik).dx),
+        );
+      } else {
+        expect(
+          tester.getTopRight(titik).dx,
+          lessThan(tester.getTopLeft(label).dx),
+        );
+      }
       posisi.add(tester.getRect(label));
     }
     for (var i = 0; i < posisi.length; i++) {
@@ -3489,6 +3572,40 @@ void main() {
         .widget<CustomPaint>(find.byKey(const Key('grafik-lingkar-arus-kas')))
         .painter;
     expect(painter.porsi, [0.5, 0.375, 0.125]);
+    for (final (index, label) in [
+      (0, 'Sisa saldo'),
+      (1, 'Belanja besar'),
+      (2, 'Belanja kecil'),
+    ]) {
+      final titik = find.byKey(ValueKey('titik-grafik-$label'));
+      final teks = find.byKey(ValueKey('grafik-keterangan-$label'));
+      expect(titik, findsOneWidget);
+      expect(tester.widget<Icon>(titik).color, painter.warna[index]);
+      final tengah = tester
+          .getCenter(find.byKey(const Key('grafik-lingkar-arus-kas')))
+          .dx;
+      if (tester.getCenter(teks).dx < tengah) {
+        expect(
+          tester.getTopRight(teks).dx,
+          lessThan(tester.getTopLeft(titik).dx),
+        );
+        expect(
+          tester.getTopRight(titik).dx,
+          closeTo(tengah - painter.radius - 22, 0.1),
+        );
+      } else {
+        expect(
+          tester.getTopRight(titik).dx,
+          lessThan(tester.getTopLeft(teks).dx),
+        );
+        expect(
+          tester.getTopLeft(titik).dx,
+          closeTo(tengah + painter.radius + 22, 0.1),
+        );
+      }
+      expect(tester.getCenter(titik).dy, closeTo(tester.getCenter(teks).dy, 1));
+    }
+    expect(find.byKey(const Key('titik-grafik-Bonus besar')), findsNothing);
     expect(
       find.byKey(const ValueKey('persentase-badge-Sisa saldo')),
       findsOneWidget,
@@ -3622,8 +3739,15 @@ void main() {
     await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
 
+    final tanggal = find.byKey(const Key('tanggal-transaksi'));
+    final locale = Localizations.localeOf(tester.element(tanggal)).languageCode;
     expect(
-      find.text(DateFormat('dd MMM yyyy').format(yesterday)),
+      find.descendant(
+        of: tanggal,
+        matching: find.text(
+          DateFormat('dd MMM yyyy', locale).format(yesterday),
+        ),
+      ),
       findsOneWidget,
     );
   });
@@ -4717,7 +4841,7 @@ void main() {
       await tester.tap(find.byKey(const Key('tagihan-sudah-dibayar')));
       await tester.pumpAndSettle();
       expect(find.text('Kredit kelompok: Rp 100'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tagihan-sudah-dibayar')));
       await tester.pumpAndSettle();
@@ -4931,7 +5055,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('hapus-tagihan-1')), findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-budi-piutang')),
@@ -5085,14 +5209,26 @@ void main() {
         _bacaDataText(
           tester.widget(find.byKey(const Key('grafik-pelunasan-dibayar'))),
         ),
-        'Sudah dibayar: Rp 900 (40,9%)',
+        'Rp 900',
       );
       expect(
         _bacaDataText(
           tester.widget(find.byKey(const Key('grafik-pelunasan-sisa'))),
         ),
-        'Sisa tagihan: Rp 1.300 (59,1%)',
+        'Rp 1.300',
       );
+      final kartu = find.byKey(const Key('kartu-grafik-pelunasan'));
+      for (final teks in [
+        'Sudah dibayar',
+        'Sisa tagihan',
+        '(40,9%)',
+        '(59,1%)',
+      ]) {
+        expect(
+          find.descendant(of: kartu, matching: find.text(teks)),
+          findsOneWidget,
+        );
+      }
       expect(find.text('Kredit kelompok: Rp 200'), findsOneWidget);
       expect(
         find.text('Termasuk tagihan yang ditandai lunas manual.'),
@@ -5111,14 +5247,20 @@ void main() {
         _bacaDataText(
           tester.widget(find.byKey(const Key('grafik-pelunasan-dibayar'))),
         ),
-        'Sudah dibayar: Rp 250 (25%)',
+        'Rp 250',
       );
       expect(
         _bacaDataText(
           tester.widget(find.byKey(const Key('grafik-pelunasan-sisa'))),
         ),
-        'Sisa tagihan: Rp 750 (75%)',
+        'Rp 750',
       );
+      for (final teks in ['(25%)', '(75%)']) {
+        expect(
+          find.descendant(of: kartu, matching: find.text(teks)),
+          findsOneWidget,
+        );
+      }
       expect(
         find.byKey(const ValueKey('grup-tagihan-budi-hutang')),
         findsOneWidget,
@@ -5141,7 +5283,7 @@ void main() {
         'Rp 900',
       );
       expect(find.text('Kredit kelompok: Rp 200'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey('grup-tagihan-budi-hutang-1')),
@@ -5185,6 +5327,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Belum ada tagihan untuk ditampilkan.'), findsOneWidget);
   });
+
+  for (final ukuran in [
+    (lebar: 320.0, bahasa: 'id', vertikal: true),
+    (lebar: 800.0, bahasa: 'en', vertikal: false),
+  ]) {
+    testWidgets(
+      'repayment chart keeps long amounts readable at ${ukuran.lebar}',
+      (tester) async {
+        tester.view.physicalSize = Size(ukuran.lebar, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        SharedPreferences.setMockInitialValues({
+          'pengaturan_bahasa': ukuran.bahasa,
+          'pengaturan_ukuran_teks': 'large',
+        });
+        await tester.pumpWidget(
+          AplikasiKeuangan(
+            keamanan: _keamananPalsu(),
+            muatTransaksi: () async => [
+              {
+                'id': 1,
+                'judul': 'Tagihan',
+                'nama_orang': 'Budi',
+                'jenis': 'hutang',
+                'nominal': 123456789012,
+                'total_terbayar': 0,
+                'tanggal': _tanggal(DateTime.now()),
+              },
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hutang'));
+        await tester.pumpAndSettle();
+
+        final kartu = find.byKey(const Key('kartu-grafik-pelunasan'));
+        final grafik = find.byKey(const Key('grafik-pelunasan'));
+        final label = find.descendant(
+          of: kartu,
+          matching: find.text(
+            ukuran.bahasa == 'id' ? 'Sisa tagihan' : 'Remaining balance',
+          ),
+        );
+        final nominal = find.byKey(const Key('grafik-pelunasan-sisa'));
+        expect(label, findsOneWidget);
+        expect(_bacaDataText(tester.widget(nominal)), 'Rp 123.456.789.012');
+        expect(
+          tester.getTopLeft(nominal).dy,
+          greaterThan(tester.getTopLeft(label).dy),
+        );
+        final teksNominal = find.descendant(
+          of: nominal,
+          matching: find.byType(Text),
+        );
+        final paragraf = tester.renderObject<RenderParagraph>(teksNominal);
+        final kotak = paragraf.getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: _bacaDataText(tester.widget(nominal))!.length,
+          ),
+        );
+        expect(
+          kotak.map((box) => box.top).toSet(),
+          hasLength(1),
+          reason:
+              'nominal=${tester.getRect(nominal)} grafik=${tester.getRect(grafik)} kartu=${tester.getRect(kartu)}',
+        );
+        if (ukuran.vertikal) {
+          expect(
+            tester.getBottomLeft(grafik).dy,
+            lessThan(tester.getTopLeft(label).dy),
+          );
+        } else {
+          expect(
+            tester.getTopRight(grafik).dx,
+            lessThan(tester.getTopLeft(label).dx),
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('repayment progress updates after data refresh', (tester) async {
     tester.view.physicalSize = const Size(800, 1000);
@@ -5254,13 +5479,13 @@ void main() {
           .value,
       1,
     );
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       _bacaDataText(
         tester.widget(find.byKey(const Key('grafik-pelunasan-dibayar'))),
       ),
-      'Sudah dibayar: Rp 100 (100%)',
+      'Rp 100',
     );
     expect(
       find.text('Termasuk tagihan yang ditandai lunas manual.'),
@@ -5323,7 +5548,7 @@ void main() {
       _bacaDataText(
         tester.widget(find.byKey(const Key('grafik-pelunasan-sisa'))),
       ),
-      'Remaining balance: Rp 0 (0%)',
+      'Rp 0',
     );
   });
 
@@ -5398,7 +5623,7 @@ void main() {
       find.descendant(of: pembayaran, matching: find.text('Rp 40')),
       findsOneWidget,
     );
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-budi-piutang')),
@@ -5509,7 +5734,7 @@ void main() {
     await tester.tap(find.byKey(const Key('simpan-arus-tagihan')));
     await tester.pumpAndSettle();
     await _konfirmasiJikaMuncul(tester);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tagihan-sudah-dibayar')));
     await tester.pumpAndSettle();
@@ -6041,7 +6266,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('edit-transaksi-2')), findsNothing);
     expect(find.byKey(const ValueKey('hapus-transaksi-2')), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('transaksi-harian-1')));
     await tester.pumpAndSettle();
@@ -6200,7 +6425,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sudah lunas'), findsOneWidget);
     expect(find.text('Ditandai lunas'), findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-dina-hutang')),
@@ -6212,7 +6437,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sudah lunas'), findsOneWidget);
     expect(find.text('Ditandai lunas'), findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tagihan-belum-dibayar')));
     await tester.pumpAndSettle();
@@ -6233,6 +6458,68 @@ void main() {
     expect(find.byKey(const ValueKey('hutang-piutang-4')), findsOneWidget);
     expect(find.text('Sudah lunas'), findsNothing);
   });
+
+  for (final jenis in ['hutang', 'piutang']) {
+    testWidgets('deletes an unpaid $jenis from its edit form', (
+      WidgetTester tester,
+    ) async {
+      final transaksi = <Map<String, dynamic>>[
+        {
+          'id': 1,
+          'judul': 'Tagihan belum dibayar',
+          'nama_orang': 'Dina',
+          'nominal': 100,
+          'jenis': jenis,
+          'tanggal': _tanggal(DateTime.now()),
+          'dibuat_pada': DateTime.now().toUtc().toIso8601String(),
+          'lunas': 0,
+          'ditandai_lunas': 0,
+          'total_terbayar': 0,
+        },
+      ];
+      var jumlahHapus = 0;
+      await tester.pumpWidget(
+        AplikasiKeuangan(
+          muatTransaksi: () async => transaksi,
+          hapusTransaksi: (id) async {
+            expect(id, 1);
+            jumlahHapus++;
+            transaksi.removeWhere((item) => item['id'] == id);
+            return 1;
+          },
+          keamanan: _keamananPalsu(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hutang'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('grup-tagihan-dina-$jenis')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hutang-piutang-1')));
+      await tester.pumpAndSettle();
+
+      final hapus = find.byKey(const Key('hapus-tagihan-dari-form-ubah'));
+      expect(hapus, findsOneWidget);
+      await tester.ensureVisible(hapus);
+      await tester.tap(hapus);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(jumlahHapus, 0);
+      expect(
+        find.byKey(const Key('simpan-perubahan-transaksi')),
+        findsOneWidget,
+      );
+
+      await tester.tap(hapus);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('konfirmasi-hapus-tagihan')));
+      await tester.pumpAndSettle();
+      expect(jumlahHapus, 1);
+      expect(transaksi, isEmpty);
+      expect(find.byKey(const Key('simpan-perubahan-transaksi')), findsNothing);
+    });
+  }
 
   testWidgets('backs up and restores data through Google Drive controls', (
     WidgetTester tester,
@@ -6545,9 +6832,9 @@ void main() {
     expect(preferences.getString('pengaturan_ukuran_teks'), 'large');
     expect(preferences.getString('pengaturan_jenis_huruf'), 'serif');
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Reports dashboard'), findsOneWidget);
   });
@@ -8050,7 +8337,7 @@ void main() {
       'Budi',
       'Dina',
     ]);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-sari-hutang')),
@@ -8387,7 +8674,7 @@ void main() {
       '1',
     );
     expect(find.text('Sisa tagihan: Rp 80'), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Hutang'), findsOneWidget);
     expect(
@@ -8465,12 +8752,12 @@ void main() {
       ),
       findsOneWidget,
     );
+    final appBarOrang = find.byKey(const Key('appbar-detail-orang'));
     expect(
-      tester
-          .widget<AppBar>(find.byKey(const Key('appbar-detail-orang')))
-          .titleSpacing,
-      0,
+      tester.widget<AppBar>(appBarOrang).automaticallyImplyLeading,
+      isFalse,
     );
+    expect(AppBarTheme.of(tester.element(appBarOrang)).titleSpacing, 16);
     final ikonProfil = tester.widget<Container>(
       find.byKey(const Key('ikon-profil-detail-orang')),
     );
@@ -8511,7 +8798,7 @@ void main() {
       ),
       'Rp 50',
     );
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tagihan-belum-dibayar')));
     await tester.pumpAndSettle();
@@ -8704,7 +8991,7 @@ void main() {
     expect(find.text('Hutang Budi'), findsNothing);
     expect(find.text('Transaksi harian'), findsNothing);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-dina-hutang')),
@@ -8718,7 +9005,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Piutang Dina'), findsOneWidget);
     expect(find.text('Hutang Dina'), findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('grup-tagihan-budi-hutang')),
@@ -8885,9 +9172,11 @@ void main() {
     );
     expect(find.text('Hutang'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tagihan-belum-dibayar')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(barisPiutang);
     await tester.pumpAndSettle();
     await tester.tap(barisPiutang);
     await tester.pumpAndSettle();
@@ -8901,7 +9190,7 @@ void main() {
       (ikonPiutang.image as AssetImage).assetName,
       'assets/icons/piutang_memberi_uang.png',
     );
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(barisHutang);
     await tester.pumpAndSettle();

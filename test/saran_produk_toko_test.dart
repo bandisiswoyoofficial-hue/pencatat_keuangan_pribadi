@@ -82,13 +82,16 @@ void main() {
       );
       await tunggu(() => find.text('Toko').evaluate().isNotEmpty);
       await tester.tap(find.text('Toko').last);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tunggu(
+        () => find.byKey(const Key('daftar-produk')).evaluate().isNotEmpty,
+      );
       await tester.tap(find.byKey(const Key('daftar-produk')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tunggu(() => find.text('0 Alfa 00').evaluate().isNotEmpty);
-      Navigator.of(tester.element(find.byKey(const Key('cari-produk')))).pop();
-      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
       await tunggu(
         () =>
             tester

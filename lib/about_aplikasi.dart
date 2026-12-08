@@ -35,6 +35,7 @@ class _HalamanAboutAplikasiState extends State<HalamanAboutAplikasi> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.info_outline,
           const Text.label('About Aplikasi'),

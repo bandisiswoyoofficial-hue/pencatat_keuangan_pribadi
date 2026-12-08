@@ -7,7 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   test(
-    'migrasi v24 ke v25 mempertahankan penjualan dan default digital',
+    'migrasi v24 ke v26 mempertahankan penjualan dan default digital',
     () async {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
@@ -67,7 +67,7 @@ void main() {
         await db.close();
         await direktori.delete(recursive: true);
       });
-      expect(await db.getVersion(), 25);
+      expect(await db.getVersion(), 26);
       final produk = (await db.query('produk_jualan')).single;
       expect(produk['id'], 9);
       expect(produk['is_produk_fisik'], 0);
@@ -78,6 +78,7 @@ void main() {
       expect(penjualan['qty'], 1);
       expect(penjualan['potong_rekening_modal'], 1);
       expect(penjualan['produk_fisik_id'], isNull);
+      expect(penjualan['sn'], isNull);
       expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     },
   );

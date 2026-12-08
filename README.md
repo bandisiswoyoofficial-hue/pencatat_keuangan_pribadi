@@ -23,6 +23,18 @@ saat ditampilkan, dan catatan hutang dikelompokkan berdasarkan nama orang.
 Pemisahan ini mempermudah pemeliharaan, tetapi tidak otomatis mengurangi ukuran
 atau penggunaan sumber daya aplikasi.
 
+Header halaman tidak menampilkan tombol kembali; gunakan navigasi kembali pada
+perangkat untuk kembali ke halaman sebelumnya.
+
+Berkas fitur Toko:
+
+- [`lib/struk_toko.dart`](lib/struk_toko.dart): pratinjau, pengaturan, berbagi
+  PNG, dan cetak struk Bluetooth.
+- [`lib/daftar_produk.dart`](lib/daftar_produk.dart): pengelolaan katalog dan
+  stok produk.
+- [`lib/detail_rekap_toko.dart`](lib/detail_rekap_toko.dart): laporan, grafik,
+  dan peringkat penjualan Toko.
+
 ## Toko
 
 Aktifkan **Mode Toko** di menu Pengguna untuk menampilkan tab kelima.
@@ -49,9 +61,48 @@ jadwal tidak hilang. Nama pembeli dan piutang asal tetap terhubung.
 
 Daftar Produk mendukung produk digital dan produk fisik dengan stok awal serta
 restock, termasuk opsi mencatat biaya kulakan dari rekening. Formulir penjualan
-menampilkan stok, jumlah, total harga, dan opsi potong rekening modal. Produk
+menampilkan jumlah dan stok hanya untuk produk yang terdaftar sebagai fisik.
+Penjualan fisik baru tidak memotong rekening modal, dan rekening sumber
+disembunyikan kecuali diperlukan oleh produk nonfisik dalam daftar. Rekening
+tetap dicatat secara internal; potongan modal transaksi fisik lama dipertahankan
+saat diedit. Produk
 fisik tidak dapat dihapus atau diubah menjadi digital selama masih ada
 penjualan yang dapat dibatalkan.
+
+Formulir penjualan dapat menambahkan beberapa produk ke daftar dan menyimpannya
+secara atomik. Produk yang masih terisi ikut disimpan; jika kosong, hanya daftar
+yang disimpan. Setiap item tetap menjadi penjualan terpisah, tanpa kelompok
+permanen. Pilihan **Pilih Banyak** pada riwayat memungkinkan transaksi berbeda
+digabungkan pada satu struk, dengan subtotal setiap item, Grand Total, dan
+ringkasan status pembayaran.
+
+Setiap riwayat penjualan menyediakan pratinjau struk. Setelah penjualan
+disimpan atau diubah, dialog menawarkan pilihan membuka struk atau selesai.
+Sakelar **Otomatis Buka Struk Setelah Simpan** di menu Pengguna langsung
+membuka pratinjau setelah penyimpanan; pengaturan ini nonaktif secara default,
+tersimpan lokal, dan tidak termasuk backup. Struk menampilkan harga jual, bukan
+modal; centang **Gunakan SN** di form penjualan untuk mengisi SN setiap produk.
+SN disimpan bersama transaksi dan disertakan dalam cadangan data. Pengaturan
+header tersedia pada pratinjau dan menu Pengguna: nama toko, alamat, nomor
+HP/WA, catatan kaki, printer terakhir, dan ukuran kertas disimpan lokal di perangkat dan tidak
+termasuk backup Google Drive. Nama toko kosong memakai nama profil akun yang
+terdaftar, atau "SAH Keuangan - Toko" bila profil tidak tersedia. Alamat/HP
+yang tersimpan sebelum pemisahan kolom tetap berada di kolom alamat.
+Nomor, tanggal penjualan, dan waktu pencatatan diambil dari item pertama pada
+struk. Nama pembeli berbeda digabungkan dalam satu baris. Ringkasan status dan
+nominal mengikuti status saat penjualan dicatat, bukan status piutang terkini.
+
+Cetak Bluetooth memerlukan Android, izin perangkat terdekat, Bluetooth aktif,
+dan printer thermal ESC/POS yang sudah dipasangkan melalui pengaturan Android.
+Cetak otomatis mencoba printer terakhir; jika tidak tersedia atau gagal
+terhubung, pilih perangkat yang dipasangkan. Tombol **Pilih Printer Bluetooth**
+memungkinkan mengganti printer. Ukuran kertas dapat dipilih manual (58 mm atau
+80 mm); saat memilih printer baru, nama yang mengandung `80` awalnya dipilih
+sebagai 80 mm, selain itu 58 mm. Periksa dan sesuaikan jika deteksi tidak cocok;
+pilihan manual tetap berlaku saat tersambung kembali ke printer yang sama.
+Cetakan menggunakan raster 384 titik (58 mm) atau 576 titik (80 mm); dukungan
+perintah raster dapat berbeda menurut model printer. Berbagi PNG menggunakan
+lembar berbagi sistem dan memerlukan aplikasi tujuan seperti WhatsApp.
 
 ## Hutang dan piutang per orang
 
@@ -96,9 +147,9 @@ bukti juga terhapus saat pembayaran atau kelompoknya dihapus.
 Jika perubahan tagihan menyebabkan kelebihan pembayaran, kelebihan ditampilkan
 sebagai kredit pada siklus tersebut dan tidak digunakan untuk siklus berikutnya.
 Pembayaran kelompok dapat dihapus dalam 24 jam sejak dicatat. Cadangan baru
-menyimpan pembayaran, arus kas, bukti, dan kategori buatan dalam format versi 7;
-aplikasi ini tetap dapat memulihkan cadangan versi 1 sampai 6, tetapi cadangan
-versi 7 tidak dapat dipulihkan oleh aplikasi versi lama. Catatan terakhir dalam kelompok
+menyimpan pembayaran, arus kas, bukti, kategori buatan, dan SN penjualan dalam format versi 8;
+aplikasi ini tetap dapat memulihkan cadangan versi 1 sampai 7, tetapi cadangan
+versi 8 tidak dapat dipulihkan oleh aplikasi versi lama. Catatan terakhir dalam kelompok
 yang memiliki pembayaran kelompok tidak dapat dipindahkan atau dihapus sendiri;
 penghapusan kelompok juga menghapus riwayat pembayaran dan arus kas terkait,
 sehingga dampaknya pada saldo rekening dibatalkan.
@@ -170,7 +221,7 @@ cadangan. Perubahan data dicadangkan setelah enam detik tanpa aktivitas.
 Jika dinonaktifkan, perubahan tetap diantrikan tetapi tidak diunggah sampai
 diaktifkan kembali. Unggahan yang sudah dimulai mungkin tetap selesai.
 Jika koneksi gagal, perubahan diantrikan dan dicoba lagi saat aplikasi kembali
-aktif atau akun Drive terhubung. Backup versi 7 menyimpan transaksi, cicilan,
+aktif atau akun Drive terhubung. Backup versi 8 menyimpan transaksi, cicilan,
 pembayaran kelompok, bukti pembayaran, kategori, rekening, data penjualan,
 katalog produk, dan foto profil ke
 `appDataFolder`. Backup baru memperbarui file yang sama.

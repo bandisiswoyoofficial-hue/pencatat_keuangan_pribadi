@@ -200,6 +200,24 @@ void main() {
       await tunggu(
         () => find.byKey(const Key('penjualan-1')).evaluate().isNotEmpty,
       );
+      await tunggu(
+        () => find
+            .byKey(const Key('buka-struk-setelah-simpan'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      await tester.tap(find.byKey(const Key('buka-struk-setelah-simpan')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pratinjau Struk'), findsOneWidget);
+      expect(find.text('Pulsa Elektrik'), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(const Key('pengaturan-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
+      await tekan(const Key('struk-penjualan-1'));
+      expect(find.text('Pratinjau Struk'), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(const Key('pengaturan-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
       expect(
         (await helper.ambilSemuaProdukJualan()).single['harga_jual_default'],
         175,
@@ -248,6 +266,42 @@ void main() {
         const Size(40, 40),
       );
 
+      await tekan(const Key('menu-pengguna'));
+      await tunggu(
+        () =>
+            tester
+                .widget<SwitchListTile>(
+                  find.byKey(const Key('otomatis-buka-struk')),
+                )
+                .onChanged !=
+            null,
+      );
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('otomatis-buka-struk')),
+            )
+            .value,
+        isFalse,
+      );
+      await tekan(const Key('otomatis-buka-struk'));
+      await tunggu(
+        () => tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('otomatis-buka-struk')),
+            )
+            .value,
+      );
+      expect(
+        (await SharedPreferences.getInstance()).getBool(
+          'otomatis_buka_struk_toko',
+        ),
+        isTrue,
+      );
+      Navigator.of(tester.element(find.byKey(const Key('otomatis-buka-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -269,6 +323,20 @@ void main() {
         () => find.byKey(const Key('simpan-penjualan')).evaluate().isEmpty,
       );
       await tunggu(
+        () => find.byKey(const Key('pengaturan-struk')).evaluate().isNotEmpty,
+      );
+      await tunggu(() => find.text('#TRX-2').evaluate().isNotEmpty);
+      expect(find.text('#TRX-2'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('produk-struk'))).data,
+        'Token',
+      );
+      expect(find.text('Budi'), findsOneWidget);
+      expect(find.byKey(const Key('buka-struk-setelah-simpan')), findsNothing);
+      Navigator.of(tester.element(find.byKey(const Key('pengaturan-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
+      await tunggu(
         () => find.byKey(const Key('penjualan-2')).evaluate().isNotEmpty,
       );
       expect(await helper.ambilSemuaProdukJualan(), hasLength(1));
@@ -284,8 +352,37 @@ void main() {
       await tunggu(
         () => find.byKey(const Key('simpan-penjualan')).evaluate().isEmpty,
       );
+      await tunggu(
+        () => find.byKey(const Key('pengaturan-struk')).evaluate().isNotEmpty,
+      );
+      await tunggu(() => find.text('#TRX-1').evaluate().isNotEmpty);
+      expect(find.text('#TRX-1'), findsOneWidget);
+      expect(find.text('Rp180'), findsWidgets);
+      Navigator.of(tester.element(find.byKey(const Key('pengaturan-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
       await tunggu(() => find.text('Rp 230').evaluate().length == 2);
       expect((await helper.ambilSemuaRekening()).single['saldo'], 50);
+
+      await tekan(const Key('menu-pengguna'));
+      await tunggu(
+        () => tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('otomatis-buka-struk')),
+            )
+            .value,
+      );
+      await tekan(const Key('otomatis-buka-struk'));
+      await tunggu(
+        () => !tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('otomatis-buka-struk')),
+            )
+            .value,
+      );
+      Navigator.of(tester.element(find.byKey(const Key('otomatis-buka-struk'))))
+          .pop();
+      await tester.pumpAndSettle();
 
       await tekan(const Key('daftar-produk'));
       await tekan(Key('ubah-produk-$produkId'));

@@ -28,6 +28,7 @@ extension _DetailRekapHalamanUtama on _HalamanUtamaState {
         key: const Key('halaman-detail-rekap'),
         backgroundColor: warna.surfaceContainerLow,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: warna.primaryContainer,
           foregroundColor: warna.onPrimaryContainer,
           title: judulAppBarBerikon(

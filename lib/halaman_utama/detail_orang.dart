@@ -157,9 +157,9 @@ extension _DetailOrang on _HalamanUtamaState {
                 key: ValueKey('detail-orang-$kunciAktif-$jenisAktif'),
                 appBar: AppBar(
                   key: const Key('appbar-detail-orang'),
+                  automaticallyImplyLeading: false,
                   backgroundColor: _warnaUtamaDashboard(context),
                   foregroundColor: Colors.white,
-                  titleSpacing: 0,
                   title: judulAppBarBerikon(
                     Icons.person_outline,
                     Column(

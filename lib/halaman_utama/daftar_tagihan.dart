@@ -300,7 +300,9 @@ extension _DaftarTagihan on _HalamanUtamaState {
                 color: _warnaIkon(context, Colors.red),
                 onPressed: _menghapusTagihan.contains(id)
                     ? null
-                    : () => _hapusTagihanLunas(item),
+                    : () async {
+                        await _hapusTransaksiTagihan(item);
+                      },
                 icon: const Icon(Icons.delete_outline, size: 18),
               ),
           ],

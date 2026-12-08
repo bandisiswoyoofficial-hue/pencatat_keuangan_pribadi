@@ -112,6 +112,26 @@ bool transaksiDapatDiubah(Map<String, Object?> transaksi) {
               totalTerbayar < totalKewajibanTagihan(transaksi)));
 }
 
+class ItemPenjualanBaru {
+  const ItemPenjualanBaru({
+    required this.produk,
+    required this.hargaModal,
+    required this.hargaJual,
+    required this.qty,
+    required this.potongRekeningModal,
+    required this.simpanKeKatalog,
+    this.sn,
+  });
+
+  final String produk;
+  final int hargaModal;
+  final int hargaJual;
+  final int qty;
+  final bool potongRekeningModal;
+  final bool simpanKeKatalog;
+  final String? sn;
+}
+
 class DBHelper {
   static final DBHelper _instance = DBHelper._internal();
   factory DBHelper() => _instance;
@@ -129,7 +149,7 @@ class DBHelper {
     String path = join(await getDatabasesPath(), 'keuangan_pribadi.db');
     return await openDatabase(
       path,
-      version: 25,
+      version: 26,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -172,6 +192,7 @@ class DBHelper {
         await _tambahKeteranganPembayaranKelompok(db);
         await _buatTabelToko(db);
         await _tambahKolomStokToko(db);
+        await _tambahKolomSnPenjualan(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -296,8 +317,15 @@ class DBHelper {
         if (oldVersion < 25) {
           await _tambahKolomStokToko(db);
         }
+        if (oldVersion < 26) {
+          await _tambahKolomSnPenjualan(db);
+        }
       },
     );
+  }
+
+  Future<void> _tambahKolomSnPenjualan(DatabaseExecutor db) async {
+    await db.execute('ALTER TABLE penjualan ADD COLUMN sn TEXT');
   }
 
   Future<void> _tambahKolomStokToko(DatabaseExecutor db) async {
@@ -590,6 +618,17 @@ class DBHelper {
     return db.query('penjualan', orderBy: 'tanggal DESC, id DESC');
   }
 
+  Future<Map<String, dynamic>?> ambilPenjualan(int id) async {
+    final db = await database;
+    final hasil = await db.query(
+      'penjualan',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return hasil.isEmpty ? null : hasil.single;
+  }
+
   Future<int> simpanPenjualan({
     required String produk,
     required int hargaModal,
@@ -603,6 +642,85 @@ class DBHelper {
     int? id,
     int? qty,
     bool? potongRekeningModal,
+    String? sn, // Null mempertahankan SN saat edit; string kosong menghapusnya.
+  }) async {
+    final db = await database;
+    return db.transaction(
+      (txn) => _simpanPenjualanDalamTransaksi(
+        txn,
+        produk: produk,
+        hargaModal: hargaModal,
+        hargaJual: hargaJual,
+        rekeningModalId: rekeningModalId,
+        statusLunas: statusLunas,
+        tanggal: tanggal,
+        rekeningTujuanId: rekeningTujuanId,
+        namaPembeli: namaPembeli,
+        simpanKeKatalog: simpanKeKatalog,
+        id: id,
+        qty: qty,
+        potongRekeningModal: potongRekeningModal,
+        sn: sn,
+      ),
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> simpanDaftarPenjualan({
+    required List<ItemPenjualanBaru> daftarPenjualan,
+    required int rekeningModalId,
+    required bool statusLunas,
+    required String tanggal,
+    int? rekeningTujuanId,
+    String? namaPembeli,
+  }) async {
+    if (daftarPenjualan.isEmpty) {
+      throw ArgumentError('Daftar penjualan tidak boleh kosong.');
+    }
+    final db = await database;
+    return db.transaction((txn) async {
+      final hasil = <Map<String, dynamic>>[];
+      for (final item in daftarPenjualan) {
+        final id = await _simpanPenjualanDalamTransaksi(
+          txn,
+          produk: item.produk,
+          hargaModal: item.hargaModal,
+          hargaJual: item.hargaJual,
+          qty: item.qty,
+          potongRekeningModal: item.potongRekeningModal,
+          simpanKeKatalog: item.simpanKeKatalog,
+          sn: item.sn,
+          rekeningModalId: rekeningModalId,
+          statusLunas: statusLunas,
+          tanggal: tanggal,
+          rekeningTujuanId: rekeningTujuanId,
+          namaPembeli: namaPembeli,
+        );
+        final rows = await txn.query(
+          'penjualan',
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        hasil.add(rows.single);
+      }
+      return hasil;
+    });
+  }
+
+  Future<int> _simpanPenjualanDalamTransaksi(
+    DatabaseExecutor txn, {
+    required String produk,
+    required int hargaModal,
+    required int hargaJual,
+    required int rekeningModalId,
+    required bool statusLunas,
+    required String tanggal,
+    int? rekeningTujuanId,
+    String? namaPembeli,
+    bool simpanKeKatalog = true,
+    int? id,
+    int? qty,
+    bool? potongRekeningModal,
+    String? sn,
   }) async {
     _validasiProduk(produk, hargaModal, hargaJual);
     final parsed = DateTime.tryParse(tanggal);
@@ -615,156 +733,154 @@ class DBHelper {
                 namaPembeli.trim().isEmpty))) {
       throw ArgumentError('Data penjualan tidak valid.');
     }
-    final db = await database;
-    return db.transaction((txn) async {
-      await _validasiPengaruhSaldo(txn, 1, rekeningModalId);
-      if (statusLunas) await _validasiPengaruhSaldo(txn, 1, rekeningTujuanId);
-      Map<String, Object?>? lama;
-      Map<String, Object?>? piutangLama;
-      if (id != null) {
-        final rows = await txn.query(
-          'penjualan',
-          where: 'id = ?',
-          whereArgs: [id],
+    await _validasiPengaruhSaldo(txn, 1, rekeningModalId);
+    if (statusLunas) await _validasiPengaruhSaldo(txn, 1, rekeningTujuanId);
+    Map<String, Object?>? lama;
+    Map<String, Object?>? piutangLama;
+    if (id != null) {
+      final rows = await txn.query(
+        'penjualan',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      if (rows.isEmpty) throw StateError('Penjualan tidak ditemukan.');
+      lama = rows.single;
+      piutangLama = await _validasiPenghapusanPenjualan(txn, lama);
+      if (piutangLama != null) {
+        final jadwal = await txn.query(
+          'jadwal_angsuran',
+          columns: ['id'],
+          where: 'transaksi_id = ?',
+          whereArgs: [piutangLama['id']],
+          limit: 1,
         );
-        if (rows.isEmpty) throw StateError('Penjualan tidak ditemukan.');
-        lama = rows.single;
-        piutangLama = await _validasiPenghapusanPenjualan(txn, lama);
-        if (piutangLama != null) {
-          final jadwal = await txn.query(
-            'jadwal_angsuran',
-            columns: ['id'],
-            where: 'transaksi_id = ?',
-            whereArgs: [piutangLama['id']],
-            limit: 1,
-          );
-          if (jadwal.isNotEmpty) {
-            throw StateError(
-              'Penjualan dengan jadwal cicilan tidak dapat diubah.',
-            );
-          }
-        }
-        await _kembalikanStokPenjualan(txn, lama);
-        await txn.delete('penjualan', where: 'id = ?', whereArgs: [id]);
-        if (piutangLama != null) {
-          await txn.delete(
-            'transaksi',
-            where: 'id = ?',
-            whereArgs: [piutangLama['id']],
+        if (jadwal.isNotEmpty) {
+          throw StateError(
+            'Penjualan dengan jadwal cicilan tidak dapat diubah.',
           );
         }
       }
-      final produkSama =
-          lama != null &&
-          kunciNamaTagihan(lama['produk'] as String) ==
-              kunciNamaTagihan(produk);
-      Map<String, Object?>? produkFisik;
-      if (produkSama && lama['produk_fisik_id'] != null) {
-        final hasil = await txn.query(
-          'produk_jualan',
+      await _kembalikanStokPenjualan(txn, lama);
+      await txn.delete('penjualan', where: 'id = ?', whereArgs: [id]);
+      if (piutangLama != null) {
+        await txn.delete(
+          'transaksi',
           where: 'id = ?',
-          whereArgs: [lama['produk_fisik_id']],
+          whereArgs: [piutangLama['id']],
         );
-        if (hasil.isEmpty || hasil.single['is_produk_fisik'] != 1) {
-          throw StateError('Produk fisik penjualan tidak ditemukan.');
-        }
-        produkFisik = hasil.single;
-      } else if (!produkSama) {
-        final hasil = await txn.query(
-          'produk_jualan',
-          where: 'nama_kunci = ? AND is_produk_fisik = 1',
-          whereArgs: [kunciNamaTagihan(produk)],
-        );
-        if (hasil.isNotEmpty) produkFisik = hasil.single;
       }
-      final produkSamaUntukStok =
-          produkSama ||
-          (lama?['produk_fisik_id'] != null &&
-              lama?['produk_fisik_id'] == produkFisik?['id']);
-      final jumlah = qty ?? (produkSamaUntukStok ? lama!['qty'] as int : 1);
-      const maksimum = 9223372036854775807;
-      if (jumlah <= 0 ||
-          hargaModal > maksimum ~/ jumlah ||
-          hargaJual > maksimum ~/ jumlah) {
-        throw ArgumentError('Jumlah atau harga penjualan tidak valid.');
+    }
+    final produkSama =
+        lama != null &&
+        kunciNamaTagihan(lama['produk'] as String) == kunciNamaTagihan(produk);
+    Map<String, Object?>? produkFisik;
+    if (produkSama && lama['produk_fisik_id'] != null) {
+      final hasil = await txn.query(
+        'produk_jualan',
+        where: 'id = ?',
+        whereArgs: [lama['produk_fisik_id']],
+      );
+      if (hasil.isEmpty || hasil.single['is_produk_fisik'] != 1) {
+        throw StateError('Produk fisik penjualan tidak ditemukan.');
       }
-      final totalModal = hargaModal * jumlah;
-      final totalJual = hargaJual * jumlah;
-      final potongModal =
-          potongRekeningModal ??
-          (produkSamaUntukStok
-              ? lama!['potong_rekening_modal'] == 1
-              : produkFisik == null);
-      if (produkFisik != null) {
-        final jumlahDiubah = await txn.rawUpdate(
-          'UPDATE produk_jualan SET stok = stok - ? '
-          'WHERE id = ? AND is_produk_fisik = 1 AND stok >= ?',
-          [jumlah, produkFisik['id'], jumlah],
-        );
-        if (jumlahDiubah != 1) {
-          throw StateError('Stok produk tidak mencukupi.');
-        }
+      produkFisik = hasil.single;
+    } else if (!produkSama) {
+      final hasil = await txn.query(
+        'produk_jualan',
+        where: 'nama_kunci = ? AND is_produk_fisik = 1',
+        whereArgs: [kunciNamaTagihan(produk)],
+      );
+      if (hasil.isNotEmpty) produkFisik = hasil.single;
+    }
+    final produkSamaUntukStok =
+        produkSama ||
+        (lama?['produk_fisik_id'] != null &&
+            lama?['produk_fisik_id'] == produkFisik?['id']);
+    final jumlah = qty ?? (produkSamaUntukStok ? lama!['qty'] as int : 1);
+    const maksimum = 9223372036854775807;
+    if (jumlah <= 0 ||
+        hargaModal > maksimum ~/ jumlah ||
+        hargaJual > maksimum ~/ jumlah) {
+      throw ArgumentError('Jumlah atau harga penjualan tidak valid.');
+    }
+    final totalModal = hargaModal * jumlah;
+    final totalJual = hargaJual * jumlah;
+    final potongModal =
+        potongRekeningModal ??
+        (produkSamaUntukStok
+            ? lama!['potong_rekening_modal'] == 1
+            : produkFisik == null);
+    if (produkFisik != null) {
+      final jumlahDiubah = await txn.rawUpdate(
+        'UPDATE produk_jualan SET stok = stok - ? '
+        'WHERE id = ? AND is_produk_fisik = 1 AND stok >= ?',
+        [jumlah, produkFisik['id'], jumlah],
+      );
+      if (jumlahDiubah != 1) {
+        throw StateError('Stok produk tidak mencukupi.');
       }
-      final waktu =
-          lama?['dibuat_pada'] as String? ??
-          DateTime.now().toUtc().toIso8601String();
-      int? piutangId;
-      if (!statusLunas) {
-        final nama = namaPembeli!.trim();
-        final items = await _tagihanUntukSiklus(txn, nama, 'piutang');
-        final namaSama =
-            piutangLama != null &&
-            kunciNamaTagihan(piutangLama['nama_orang'] as String) ==
-                kunciNamaTagihan(nama);
-        piutangId = await txn.insert('transaksi', {
-          if (piutangLama != null) 'id': piutangLama['id'],
-          'judul': produk.trim(),
-          'nominal': totalJual,
-          'jenis': 'piutang',
-          'nama_orang': nama,
-          if (namaSama) 'nomor_hp': piutangLama['nomor_hp'],
-          'tanggal': tanggal,
-          'dibuat_pada': waktu,
-          'lunas': 0,
-          'pengaruhi_saldo': 0,
-          'siklus_tagihan': namaSama
-              ? piutangLama['siklus_tagihan']
-              : await _pilihSiklusTagihan(txn, nama, 'piutang', items),
-        });
-      }
-      final hasilId = await txn.insert('penjualan', {
-        'id': ?id,
-        'produk': produk.trim(),
-        'harga_modal': totalModal,
-        'harga_jual': totalJual,
-        'qty': jumlah,
-        'potong_rekening_modal': potongModal ? 1 : 0,
-        'produk_fisik_id': produkFisik?['id'],
-        'rekening_modal_id': rekeningModalId,
-        'rekening_tujuan_id': rekeningTujuanId,
-        'status_lunas': statusLunas ? 1 : 0,
-        'nama_pembeli': namaPembeli?.trim(),
-        'piutang_transaksi_id': piutangId,
+    }
+    final waktu =
+        lama?['dibuat_pada'] as String? ??
+        DateTime.now().toUtc().toIso8601String();
+    int? piutangId;
+    if (!statusLunas) {
+      final nama = namaPembeli!.trim();
+      final items = await _tagihanUntukSiklus(txn, nama, 'piutang');
+      final namaSama =
+          piutangLama != null &&
+          kunciNamaTagihan(piutangLama['nama_orang'] as String) ==
+              kunciNamaTagihan(nama);
+      piutangId = await txn.insert('transaksi', {
+        if (piutangLama != null) 'id': piutangLama['id'],
+        'judul': produk.trim(),
+        'nominal': totalJual,
+        'jenis': 'piutang',
+        'nama_orang': nama,
+        if (namaSama) 'nomor_hp': piutangLama['nomor_hp'],
         'tanggal': tanggal,
         'dibuat_pada': waktu,
+        'lunas': 0,
+        'pengaruhi_saldo': 0,
+        'siklus_tagihan': namaSama
+            ? piutangLama['siklus_tagihan']
+            : await _pilihSiklusTagihan(txn, nama, 'piutang', items),
       });
-      if (simpanKeKatalog) {
-        if (produkFisik != null) {
-          await txn.update(
-            'produk_jualan',
-            {
-              'harga_modal_default': hargaModal,
-              'harga_jual_default': hargaJual,
-            },
-            where: 'id = ?',
-            whereArgs: [produkFisik['id']],
-          );
-        } else {
-          await _simpanProduk(txn, produk, hargaModal, hargaJual);
-        }
-      }
-      return hasilId;
+    }
+    final hasilId = await txn.insert('penjualan', {
+      'id': ?id,
+      'produk': produk.trim(),
+      'sn': sn == null && lama != null
+          ? lama['sn']
+          : (sn?.trim().isEmpty ?? true)
+          ? null
+          : sn!.trim(),
+      'harga_modal': totalModal,
+      'harga_jual': totalJual,
+      'qty': jumlah,
+      'potong_rekening_modal': potongModal ? 1 : 0,
+      'produk_fisik_id': produkFisik?['id'],
+      'rekening_modal_id': rekeningModalId,
+      'rekening_tujuan_id': rekeningTujuanId,
+      'status_lunas': statusLunas ? 1 : 0,
+      'nama_pembeli': namaPembeli?.trim(),
+      'piutang_transaksi_id': piutangId,
+      'tanggal': tanggal,
+      'dibuat_pada': waktu,
     });
+    if (simpanKeKatalog) {
+      if (produkFisik != null) {
+        await txn.update(
+          'produk_jualan',
+          {'harga_modal_default': hargaModal, 'harga_jual_default': hargaJual},
+          where: 'id = ?',
+          whereArgs: [produkFisik['id']],
+        );
+      } else {
+        await _simpanProduk(txn, produk, hargaModal, hargaJual);
+      }
+    }
+    return hasilId;
   }
 
   Future<void> _kembalikanStokPenjualan(
@@ -2256,7 +2372,7 @@ class DBHelper {
       final produkJualan = await txn.query('produk_jualan', orderBy: 'id ASC');
       return jsonEncode({
         'format': 'pencatat-keuangan',
-        'versi': 7,
+        'versi': 8,
         'dibuat_pada': DateTime.now().toUtc().toIso8601String(),
         'transaksi': transaksi,
         'angsuran': angsuran,
@@ -2412,7 +2528,7 @@ class DBHelper {
     if (decoded is! Map<String, dynamic> ||
         decoded['format'] != 'pencatat-keuangan' ||
         decoded['versi'] is! int ||
-        ![1, 2, 3, 4, 5, 6, 7].contains(decoded['versi'])) {
+        ![1, 2, 3, 4, 5, 6, 7, 8].contains(decoded['versi'])) {
       throw const FormatException('Format cadangan tidak didukung.');
     }
 
@@ -2461,6 +2577,11 @@ class DBHelper {
         item['qty'] = 1;
         item['potong_rekening_modal'] = 1;
         item['produk_fisik_id'] = null;
+      }
+    }
+    if (decoded['versi'] < 8) {
+      for (final item in penjualan) {
+        item['sn'] = null;
       }
     }
     final kunciKategoriTersimpan = <String>{};
@@ -2692,6 +2813,11 @@ class DBHelper {
           produk is! String ||
           produk.isEmpty ||
           produk != produk.trim() ||
+          !item.containsKey('sn') ||
+          (item['sn'] != null &&
+              (item['sn'] is! String ||
+                  (item['sn'] as String).trim().isEmpty ||
+                  item['sn'] != (item['sn'] as String).trim())) ||
           item['harga_modal'] is! int ||
           item['harga_modal'] < 0 ||
           item['harga_jual'] is! int ||

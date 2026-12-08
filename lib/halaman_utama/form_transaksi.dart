@@ -406,6 +406,27 @@ extension _FormTransaksi on _HalamanUtamaState {
                     },
                     child: const Text.label('Simpan Perubahan'),
                   ),
+                  if (tagihanAwal) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const Key('hapus-tagihan-dari-form-ubah'),
+                      onPressed: _menghapusTagihan.contains(id)
+                          ? null
+                          : () async {
+                              final berhasil = await _hapusTransaksiTagihan(
+                                item,
+                              );
+                              if (berhasil && sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text.label('Hapus transaksi'),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                 ],
               ),

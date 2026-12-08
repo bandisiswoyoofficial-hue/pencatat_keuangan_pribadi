@@ -31,6 +31,7 @@ extension _DetailTransaksiHarian on _HalamanUtamaState {
             return Scaffold(
               key: ValueKey('detail-transaksi-$id'),
               appBar: AppBar(
+                automaticallyImplyLeading: false,
                 backgroundColor: warnaHeader,
                 foregroundColor: Colors.white,
                 title: judulAppBarBerikon(

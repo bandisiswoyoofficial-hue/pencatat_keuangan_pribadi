@@ -60,9 +60,32 @@ extension _TabHutang on _HalamanUtamaState {
             ),
             _AnimasiGrafik(
               data: [_jenisGrafikTagihan, total, dibayar, sisa],
-              builder: (context, animasi) => Row(
-                children: [
-                  SizedBox(
+              builder: (context, animasi) => LayoutBuilder(
+                builder: (context, constraints) {
+                  final sisaPorsi = total == 0 ? 0.0 : 1 - porsiDibayar;
+                  final ukuranTeks =
+                      [
+                            teksLokal(context, 'Sudah dibayar'),
+                            teksLokal(context, 'Sisa tagihan'),
+                            '${_formatRupiah.format(dibayar)} (${_formatPersen(porsiDibayar)})',
+                            '${_formatRupiah.format(sisa)} (${_formatPersen(sisaPorsi)})',
+                          ]
+                          .map((teks) {
+                            final painter = TextPainter(
+                              text: TextSpan(
+                                text: teks,
+                                style: DefaultTextStyle.of(context).style,
+                              ),
+                              textDirection: Directionality.of(context),
+                              textScaler: MediaQuery.textScalerOf(context),
+                              locale: Localizations.localeOf(context),
+                            )..layout();
+                            final lebar = painter.width;
+                            painter.dispose();
+                            return lebar;
+                          })
+                          .reduce(math.max);
+                  final grafik = SizedBox(
                     width: 96,
                     height: 96,
                     child: Stack(
@@ -100,30 +123,44 @@ extension _TabHutang on _HalamanUtamaState {
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  );
+                  final keterangan = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _barisGrafikPelunasan(
+                        'Sudah dibayar',
+                        dibayar,
+                        porsiDibayar,
+                        warnaDibayar,
+                        'dibayar',
+                      ),
+                      _barisGrafikPelunasan(
+                        'Sisa tagihan',
+                        sisa,
+                        sisaPorsi,
+                        warnaSisa,
+                        'sisa',
+                      ),
+                    ],
+                  );
+                  if (constraints.maxWidth < 96 + 12 + 18 + ukuranTeks) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _barisGrafikPelunasan(
-                          'Sudah dibayar',
-                          dibayar,
-                          porsiDibayar,
-                          warnaDibayar,
-                          'dibayar',
-                        ),
-                        _barisGrafikPelunasan(
-                          'Sisa tagihan',
-                          sisa,
-                          total == 0 ? 0 : 1 - porsiDibayar,
-                          warnaSisa,
-                          'sisa',
-                        ),
+                        Center(child: grafik),
+                        const SizedBox(height: 8),
+                        keterangan,
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      grafik,
+                      const SizedBox(width: 12),
+                      Expanded(child: keterangan),
+                    ],
+                  );
+                },
               ),
             ),
             if (total == 0)
@@ -155,10 +192,25 @@ extension _TabHutang on _HalamanUtamaState {
           Icon(Icons.circle, size: 12, color: warna),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              '${teksLokal(context, label)}: ${_formatRupiah.format(nominal)} '
-              '(${_formatPersen(porsi)})',
-              key: ValueKey('grafik-pelunasan-$kunci'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.label(label),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        _formatRupiah.format(nominal),
+                        key: ValueKey('grafik-pelunasan-$kunci'),
+                      ),
+                    ),
+                    Text('(${_formatPersen(porsi)})'),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

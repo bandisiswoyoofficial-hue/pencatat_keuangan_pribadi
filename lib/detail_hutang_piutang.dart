@@ -477,9 +477,9 @@ class _HalamanDetailHutangPiutangState
         key: const Key('detail-hutang-piutang'),
         appBar: AppBar(
           key: const Key('appbar-detail-hutang-piutang'),
+          automaticallyImplyLeading: false,
           backgroundColor: _warnaUtamaDashboard(context),
           foregroundColor: Colors.white,
-          titleSpacing: 0,
           title: judulAppBarBerikon(
             Icons.person_outline,
             Column(

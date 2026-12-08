@@ -47,6 +47,7 @@ void main() {
         isProdukFisik: true,
         stok: 10,
       );
+      await helper.tambahRekening('Rekening lain');
       final id = await helper.simpanPenjualan(
         produk: 'Buku',
         hargaModal: 100,
@@ -98,6 +99,22 @@ void main() {
       );
       await tekan(Key('penjualan-$id'));
       await tekan(Key('ubah-penjualan-$id'));
+      expect(find.byKey(const Key('rekening-modal-toko')), findsNothing);
+      expect(find.byKey(const Key('potong-rekening-modal')), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('nama-produk-penjualan')),
+        'Pulsa',
+      );
+      await tester.pumpAndSettle();
+      await tekan(const Key('rekening-modal-toko'));
+      await tester.tap(find.text('Rekening lain').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('nama-produk-penjualan')),
+        'Buku',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rekening-modal-toko')), findsNothing);
       expect(
         tester
             .widget<TextField>(find.byKey(const Key('harga-modal-toko')))
@@ -113,16 +130,40 @@ void main() {
         '150',
       );
       await tester.enterText(find.byKey(const Key('harga-jual-toko')), '175');
+      await (await SharedPreferences.getInstance()).setString(
+        'otomatis_buka_struk_toko',
+        'invalid',
+      );
       await tekan(const Key('simpan-penjualan'));
       await tunggu(
         () => find.byKey(const Key('simpan-penjualan')).evaluate().isEmpty,
       );
       await tunggu(() => find.text('Rp 525').evaluate().isNotEmpty);
+      await tunggu(
+        () => find
+            .byKey(const Key('selesai-setelah-simpan'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      expect(
+        find.text(
+          'Pengaturan struk otomatis gagal dimuat. Pilih tindakan secara manual.',
+        ),
+        findsOneWidget,
+      );
+      await tekan(const Key('selesai-setelah-simpan'));
       final penjualan = (await helper.ambilSemuaPenjualan()).single;
       expect(penjualan['qty'], 3);
       expect(penjualan['harga_modal'], 300);
       expect(penjualan['harga_jual'], 525);
       expect(penjualan['potong_rekening_modal'], 1);
+      expect(penjualan['rekening_modal_id'], 1);
+      final rekening = await helper.ambilSemuaRekening();
+      expect(rekening.singleWhere((r) => r['id'] == 1)['saldo'], 225);
+      expect(
+        rekening.singleWhere((r) => r['nama'] == 'Rekening lain')['saldo'],
+        0,
+      );
       expect((await helper.ambilSemuaProdukJualan()).single['stok'], 7);
       await tester.drag(find.byType(ListView).last, const Offset(0, 900));
       await tester.pumpAndSettle();

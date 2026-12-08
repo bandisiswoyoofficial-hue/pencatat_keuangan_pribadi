@@ -30,6 +30,7 @@ extension _TampilanHalamanUtama on _HalamanUtamaState {
     );
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         bottom: _memulihkanOtomatis
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4),

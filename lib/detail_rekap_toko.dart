@@ -180,6 +180,7 @@ class _HalamanDetailRekapTokoState extends State<_HalamanDetailRekapToko> {
         key: const Key('halaman-rekap-toko'),
         backgroundColor: warna.surfaceContainerLow,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: warna.primaryContainer,
           foregroundColor: warna.onPrimaryContainer,
           title: judulAppBarBerikon(

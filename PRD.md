@@ -123,12 +123,12 @@ Integrasi Android khusus berada di `android/app/src/main/kotlin/` (Kotlin/JVM 17
 
 Direktori pendukung: `assets/` berisi ikon dan font lokal; `android/` berisi project native/manifest dan Notification Listener; `web/` berisi shell, manifest, dan ikon web; `test/` berisi pengujian Dart/widget/database/layanan; `tool/` berisi generator ikon launcher.
 
-## 3. Skema Database SQLite & Format Cadangan v7
+## 3. Skema Database SQLite & Format Cadangan v8
 
 ### 3.1 Database dan migrasi
 
 - File database: `keuangan_pribadi.db`, dikelola singleton `DBHelper` di `lib/db_helper.dart`.
-- Versi SQLite saat ini: **25**.
+- Versi SQLite saat ini: **26**.
 - Foreign key diaktifkan melalui `PRAGMA foreign_keys = ON`.
 - Upgrade dijalankan melalui `onUpgrade`; penambahan field/tabel tidak dilakukan dengan mengubah definisi dokumentasi saja. Migrasi kategori, siklus, dan arus kas turunan mempertahankan makna data lama.
 - Tipe `INTEGER`, `TEXT`, nullability, default, indeks, serta foreign key di bawah menggambarkan skema akhir. Kolom tanpa `NOT NULL` dapat bernilai `NULL`.
@@ -248,10 +248,10 @@ Database baru otomatis membuat rekening bernama `Kas`.
 
 #### `produk_jualan` dan `penjualan`
 
-SQLite versi 25 menyimpan katalog berdasarkan `nama_kunci` unik (nama di-trim
+SQLite versi 26 menyimpan katalog berdasarkan `nama_kunci` unik (nama di-trim
 dan diubah ke huruf kecil), beserta harga default, `is_produk_fisik`, `stok`,
 dan waktu pembuatan. Produk digital memiliki stok nol.
-Penjualan menyimpan nama dan total harga saat transaksi, `qty`,
+Penjualan menyimpan nama dan total harga saat transaksi, `qty`, `sn` opsional,
 `potong_rekening_modal`, rekening modal, rekening
 tujuan untuk penjualan lunas, atau nama pembeli dan FK unik ke transaksi piutang
 untuk kasbon, serta tanggal dan waktu pembuatan. Penjualan fisik menyimpan
@@ -267,14 +267,14 @@ kelompok pada siklus piutang juga mencegah perubahan atau penghapusan sampai
 pembayaran tersebut dihapus. Penjualan dengan jadwal cicilan tidak dapat
 diubah agar jadwal tidak hilang.
 
-### 3.3 Format payload backup versi 7
+### 3.3 Format payload backup versi 8
 
 `DBHelper.buatDataCadangan()` membaca tabel secara konsisten di transaksi SQLite dan menghasilkan objek JSON berikut. `DataCadanganDenganFoto` kemudian menambahkan `foto_profil`.
 
 ```json
 {
   "format": "pencatat-keuangan",
-  "versi": 7,
+  "versi": 8,
   "dibuat_pada": "<waktu ISO-8601 UTC>",
   "transaksi": [],
   "angsuran": [],
@@ -296,15 +296,15 @@ diubah agar jadwal tidak hilang.
 
 #### Kompatibilitas dan aturan pemulihan
 
-- Implementasi ini menerima format `pencatat-keuangan` versi **1–7**; `transaksi` dan `angsuran` harus berupa daftar yang valid.
-- Versi 1 tidak memiliki `pembayaran_kelompok`; saat restore tabel tersebut dianggap kosong. Untuk versi 2–7, daftar pembayaran kelompok diwajibkan oleh validator.
+- Implementasi ini menerima format `pencatat-keuangan` versi **1–8**; `transaksi` dan `angsuran` harus berupa daftar yang valid.
+- Versi 1 tidak memiliki `pembayaran_kelompok`; saat restore tabel tersebut dianggap kosong. Untuk versi 2–8, daftar pembayaran kelompok diwajibkan oleh validator.
 - `jadwal_angsuran`, `rekening`, dan `transfer` yang tidak tersedia pada cadangan lama diperlakukan sebagai daftar kosong. Jika rekening kosong, restore membuat rekening `Kas` dan mengaitkan transaksi kas lama yang tidak memiliki rekening ke rekening default.
-- `kategori_buatan` diwajibkan untuk versi 5–7. Pada versi 1–4, daftar kategori buatan diimpor dari kategori transaksi yang memenuhi syarat; transaksi lama tidak ditulis ulang hanya karena kategori dihapus dari daftar.
-- `penjualan` dan `produk_jualan` diwajibkan untuk versi 6–7; versi 1–5 dipulihkan dengan kedua tabel kosong. Versi 6 dipulihkan sebagai produk digital tanpa stok, jumlah satu, dan potongan rekening modal aktif.
+- `kategori_buatan` diwajibkan untuk versi 5–8. Pada versi 1–4, daftar kategori buatan diimpor dari kategori transaksi yang memenuhi syarat; transaksi lama tidak ditulis ulang hanya karena kategori dihapus dari daftar.
+- `penjualan` dan `produk_jualan` diwajibkan untuk versi 6–8; versi 1–5 dipulihkan dengan kedua tabel kosong. Versi 6 dipulihkan sebagai produk digital tanpa stok, jumlah satu, dan potongan rekening modal aktif. Versi 1–7 dipulihkan dengan SN kosong.
 - Data hutang/piutang lama yang belum mempunyai `siklus_tagihan` dipisahkan/ditata ulang melalui migrasi siklus. Campuran data tagihan dengan dan tanpa siklus pada payload yang sama ditolak validator.
 - Payload divalidasi sebelum diimpor, termasuk tipe/keunikan ID, referensi rekening/transaksi, bukti gambar, jadwal, dan konsistensi transaksi arus kas turunan. Restore data database dilakukan dalam transaksi SQLite.
 - Cadangan yang membawa foto harus cocok dengan UID aktif; foto harus valid dan maksimum 5 MB. Cadangan lama tanpa kunci `foto_profil` tidak mengubah foto yang sudah ada di perangkat. Pemulihan database selesai sebelum penggantian foto lokal, sehingga kegagalan langkah foto dapat menjadi pemulihan parsial yang dilaporkan.
-- Aplikasi ini dapat membaca backup versi 1–6, tetapi aplikasi versi lama tidak dapat membaca backup versi 7. Backup Drive baru memperbarui satu file tetap di `appDataFolder`.
+- Aplikasi ini dapat membaca backup versi 1–7, tetapi aplikasi versi lama tidak dapat membaca backup versi 8. Backup Drive baru memperbarui satu file tetap di `appDataFolder`.
 
 ## 4. Spesifikasi Fitur & Aturan Bisnis Kritis (As-Is)
 
@@ -347,6 +347,7 @@ diubah agar jadwal tidak hilang.
 - Pembuatan tagihan, jadwal, dan pembayaran uang muka dilakukan **atomik** dalam satu transaksi database. Uang muka pada catatan lama tidak otomatis dianggap sebagai pembayaran; periksa riwayat pembayaran.
 - Jadwal cicilan ditandai telah dibayar melalui detail transaksi. Pembayaran melalui form, pembayaran uang muka, dan pencentangan jadwal meminta konfirmasi; pembatalan centang meminta konfirmasi dan menghapus bukti pembayaran terkait.
 - Hutang/piutang yang belum lunas dapat diubah kapan saja dengan batasan: jika sudah mempunyai cicilan, jenis tidak dapat diubah dan nominal tidak boleh lebih kecil dari total cicilan; setelah 24 jam tagihan tidak dapat diubah menjadi transaksi kas; transaksi yang sudah dibayar tidak dapat diubah.
+- Hutang/piutang yang belum lunas dapat dihapus satu per satu dari formulir ubah pada Detail Orang setelah konfirmasi; penghapusan mencakup riwayat pembayarannya dan mengikuti batasan pembayaran kelompok yang berlaku.
 - Riwayat cicilan dapat diubah/dihapus; total pembayaran dan status tagihan dihitung ulang. Penghapusan transaksi lunas menghapus seluruh riwayat cicilan dan mengecualikan transaksi dari laporan.
 - Pembayaran kelompok dapat dihapus dalam batas waktu 24 jam. Menghapus pembayaran atau kelompoknya juga menghapus bukti dan arus kas turunannya bila ada.
 
@@ -361,6 +362,7 @@ diubah agar jadwal tidak hilang.
 - Grafik menampilkan pemasukan, pengeluaran, dan selisih, termasuk selisih negatif. Ringkasan menampilkan sisa pemasukan dikurangi pengeluaran dan pengeluaran per kategori.
 - Rincian dashboard menyajikan nominal dan persentase per kelompok; grafik perbandingan bulan menampilkan total pemasukan dan pengeluaran untuk periode yang dipilih.
 - Jika sisa saldo negatif, nilainya tetap terlihat di rincian, tetapi bukan irisan diagram donat; persentase diagram dihitung dari nilai positif yang dapat digambarkan.
+- Label pada diagram donat arus kas memiliki titik berwarna di antara teks dan garis penghubung, sesuai warna irisannya pada kedua sisi grafik.
 - Pada tahunan, bulan dapat dibuka ke detail rekap dengan tab Grafik, Kategori, dan Judul/Keterangan.
 - Rata-rata harian pada rekap bulanan dihitung dari jumlah **tanggal unik** yang memiliki transaksi pemasukan dan pengeluaran; hari aktif pemasukan dan pengeluaran dihitung terpisah.
 - Batang visual rincian kategori/judul dibandingkan terhadap nominal maksimum di kelompok pemasukan atau pengeluaran masing-masing.
@@ -431,7 +433,7 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
 
 3. **Perubahan format backup**
    - Perubahan tabel/field yang perlu dipertahankan pada lintas perangkat harus ikut dalam `buatDataCadangan`, validator `_validasiDataCadangan`, restore, dan model foto jika sesuai.
-   - Naikkan `versi` payload dan pertahankan pembacaan semua versi lama yang masih didukung (saat ini v1–v7). Tetapkan default/import untuk field yang hilang dan validasi konsistensi ID/referensi.
+   - Naikkan `versi` payload dan pertahankan pembacaan semua versi lama yang masih didukung (saat ini v1–v8). Tetapkan default/import untuk field yang hilang dan validasi konsistensi ID/referensi.
    - Tambah atau perbarui tes `google_drive_backup_test.dart`/tes terkait untuk payload baru dan payload versi lama. Dokumentasikan bahwa backup baru mungkin tidak dapat dibaca oleh versi aplikasi lama.
    - Jangan memasukkan PIN, kredensial, aturan notifikasi lokal, atau preferensi pribadi ke backup tanpa keputusan dan desain privasi tersendiri.
 
@@ -494,6 +496,7 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
     - Persentase membandingkan nilai sudah dibayar (termasuk kredit dan pelunasan manual) terhadap jumlah sudah dibayar ditambah sisa tagihan; kredit dan pelunasan manual diberi keterangan.
   - **Visualisasi & Animasi:**
     - Tab Hutang menampilkan **Diagram Donat (Donut Chart)** perbandingan proporsi *Sudah Dibayar* vs *Sisa Tagihan* lengkap dengan persentase pelunasan di tengah donat, nominal masing-masing, serta menghormati pengaturan sistem *reduce motion* (sama seperti komponen grafik di `lib/komponen_bersama.dart`).
+    - Keterangan dan nominal dipisahkan ke baris berbeda; persentase berada bersama nominal bila ruang mencukupi. Bila ruang di samping donat tidak cukup, donat dipindahkan ke atas keterangan agar nominal tetap terbaca.
     - Halaman Detail Orang menampilkan **Horizontal Progress Bar** di bawah angka ringkasan kelompok/siklus yang sedang dibuka.
     - Jika total tagihan bernilai `0` (belum ada catatan), grafik menampilkan kondisi kosong (*empty state*) tanpa pembagian nol (*division by zero*).
 - **Perubahan database/migrasi (jika ada):** Tidak ada (dihitung dari data `transaksi`, `angsuran`, dan `pembayaran_kelompok` yang sudah dimuat).
@@ -539,7 +542,7 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
 - **Perubahan format backup/kompatibilitas:**
   - Naikkan versi payload backup dari **5 ke 6** di `lib/db_helper.dart` dengan menyertakan array `penjualan` dan `produk_jualan`, serta tetap mendukung pemulihan cadangan versi **1–5** (menganggap `penjualan` dan `produk_jualan` kosong untuk v1–v5).
 - **Target file UI dan logic:**
-  - `lib/db_helper.dart` (skema tabel `produk_jualan` & `penjualan` v25, operasi CRUD atomik, dan backup/restore v7).
+  - `lib/db_helper.dart` (skema tabel `produk_jualan` & `penjualan` v26, operasi CRUD atomik, dan backup/restore v8).
   - `lib/user_menu.dart` & `lib/halaman_utama.dart` (sakelar pengaktifan fitur **Toko** di `SharedPreferences` & sinkronisasi state tab).
   - `lib/halaman_utama/tab_toko.dart` (tab Toko: daftar penjualan, ringkasan omzet/laba, form input penjualan dengan auto-complete & checkbox simpan produk, serta navigasi ke katalog).
   - `lib/daftar_produk.dart` (halaman penuh pencarian, tambah, ubah, dan hapus produk).
@@ -553,9 +556,9 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
       - Saat dijual di tab Toko, opsi **Potong rekening modal** aktif secara default (memotong saldo rekening deposit/server pulsa sebesar total harga modal).
     - **Produk Fisik:**
       - Memiliki kolom `stok` (integer, minimum `0`) yang ditampilkan sebagai badge sisa stok di `lib/daftar_produk.dart` dan saran auto-complete tab Toko (menandai *Stok Habis* jika `0`). Stok awal diisi saat membuat produk fisik atau mengubah produk digital menjadi fisik; perubahan harga tidak menimpa stok yang ada. Perubahan ke digital menghapus sisa stok setelah peringatan di formulir.
-      - Pada formulir penjualan di tab Toko, saat memilih produk fisik muncul input **Jumlah (`qty`)** (default `1`), sehingga `total_modal = harga_modal * qty` dan `total_jual = harga_jual * qty`; kedua total ditampilkan langsung. Saat mengedit penjualan, kuantitas lama ditambahkan ke stok yang tersedia untuk validasi.
+      - Formulir penjualan menampilkan input **Jumlah (`qty`)** (default `1`) untuk produk yang terdaftar sebagai fisik; input tidak ditampilkan untuk produk nonfisik. `total_modal = harga_modal * qty` dan `total_jual = harga_jual * qty` ditampilkan langsung. Saat mengedit penjualan fisik, kuantitas lama ditambahkan ke stok yang tersedia untuk validasi.
       - Penjualan tidak dapat disimpan jika `qty` melebihi sisa `stok` produk fisik tersebut. Saat disimpan, `stok` produk otomatis berkurang sebesar `qty` secara atomik (dan stok dikembalikan jika transaksi penjualan dihapus dalam batas 24 jam).
-      - Untuk produk fisik, opsi **Potong rekening modal** nonaktif secara default (karena modal sudah dikeluarkan saat belanja/kulakan stok), namun tetap bisa diaktifkan jika pengguna membeli barang secara eceran/dropship saat itu juga.
+      - Untuk produk fisik baru, formulir menyembunyikan rekening sumber dan opsi **Potong rekening modal**; saldo modal tidak dipotong karena modal sudah dikeluarkan saat kulakan stok. Rekening sumber tetap disimpan secara internal untuk kompatibilitas database. Transaksi fisik lama yang sudah memotong modal mempertahankan rekening dan potongannya saat diedit. Pada daftar campuran, rekening sumber tetap tersedia untuk item nonfisik.
       - Di halaman `lib/daftar_produk.dart`, tersedia tombol **Tambah Stok (Restock)** pada item produk fisik untuk menambah jumlah stok (dengan opsi opsional mencatat pengeluaran kulakan dari rekening kas).
 - **Perubahan database/migrasi (Lanjutan):**
   - Naikkan versi SQLite ke **25** di `lib/db_helper.dart` (`onUpgrade` dari v24 $\rightarrow$ v25).
@@ -566,3 +569,34 @@ Aturan berikut wajib dipertimbangkan sebelum mengubah fitur yang sudah ada atau 
 - **Perubahan format backup/kompatibilitas (Lanjutan):**
   - Naikkan versi payload backup ke **7** di `lib/db_helper.dart`, dengan default aman saat memulihkan backup v6 (`is_produk_fisik = 0`, `stok = 0`, `qty = 1`, `potong_rekening_modal = 1`).
 - **Tes yang diperlukan:** Unit test migrasi SQLite v23 $\rightarrow$ v24, backup/restore v6 vs v1–v5, filter pencarian produk substring, auto-save produk berdasarkan status checkbox, kalkulasi saldo rekening modal/kas, integrasi piutang otomatis saat kasbon, serta widget test toggle tab **Toko** di Menu Pengguna (default mati, aktif saat sakelar dinyalakan, dan reset indeks tab aman saat dimatikan).
+
+## 9. Fitur Cetak Struk & Bagikan Bukti di Tab Toko
+
+- **Nama fitur:** Cetak Struk Thermal Bluetooth & Bagikan Struk Digital (Tab Toko)
+- **Tujuan/pengguna:** Memungkinkan pengguna mencetak struk kertas melalui printer thermal Bluetooth 58mm atau 80mm di Android maupun membagikan struk PNG ke WhatsApp atau aplikasi lain dari transaksi penjualan di tab Toko.
+- **Aturan bisnis dan kriteria penerimaan:**
+  - **Identitas Header & Footer Struk (Opsional):**
+    - Pengguna dapat mengatur **Nama Toko**, **Alamat**, **No. HP/WA**, dan **Catatan Kaki Struk** melalui pratinjau struk atau menu Pengguna.
+    - Data profil header/footer struk disimpan secara lokal di `SharedPreferences` (tidak masuk ke JSON backup Google Drive). Nama toko kosong memakai nama profil pengguna yang tersedia, atau `"SAH Keuangan - Toko"` bila tidak ada. Alamat/HP lama tetap disimpan di kolom alamat.
+  - **Isi Informasi Struk:**
+    - Header toko rata tengah (nama tebal, alamat dan HP/WA opsional), diikuti pemisah `=` sebanyak 32 karakter (58mm) atau 48 karakter (80mm).
+    - Isi mengikuti tata letak thermal: pemisah garis putus-putus selebar kertas antara header, item, dan ringkasan; rincian kuantitas dan catatan menjorok, subtotal dan total rata kanan. Footer opsional didahului pemisah `=` selebar kertas.
+    - Nomor Transaksi (`#TRX-<id>`), tanggal penjualan dan waktu pencatatan diambil dari item pertama dan ditampilkan sekali. Nama pembeli berbeda, jika ada, digabungkan dalam satu baris.
+    - Rincian setiap item: nomor urut, Nama Produk, `qty × Harga Satuan`, Subtotal, dan SN opsional per item. Kotak centang **Gunakan SN** pada form penjualan default tidak aktif; SN yang diisi disimpan bersama transaksi serta cadangan data. **Grand Total** merupakan jumlah subtotal seluruh item. Kolom `harga_jual` menyimpan subtotal; harga satuan dihitung dari subtotal dibagi `qty`. Harga modal tidak ditampilkan.
+    - Ringkasan menampilkan status **LUNAS**, **KASBON**, atau **SEBAGIAN BON**. Bila campuran, tampilkan juga jumlah **Dibayar (Lunas)** dan **Sisa Bon (Kasbon)** berdasarkan status saat penjualan dicatat, bukan saldo piutang terkini.
+  - **Dua Mode Output Struk:**
+    1. **Bagikan / Simpan Struk Digital (Tanpa Printer):** Merender tampilan struk ke gambar PNG (menggunakan `RepaintBoundary` ke file sementara) lalu membuka share sheet Android (`share_plus`) untuk dikirim langsung ke WhatsApp pembeli.
+    2. **Cetak Printer Thermal Bluetooth (58mm / 80mm):** MAC dan nama printer terakhir yang berhasil terhubung disimpan di `SharedPreferences` dan dicoba otomatis saat mencetak; bila tidak tersedia atau koneksi gagal, pengguna memilih perangkat yang dipasangkan. Pengguna juga dapat mengganti printer secara manual. Ukuran kertas disimpan lokal dan dapat diubah manual; saat memilih printer baru, nama yang mengandung `80` mendeteksi 80mm, selain itu 58mm. Pilihan manual dipertahankan saat menyambungkan printer yang sama. Raster ESC/POS menggunakan 384 titik / 32 kolom (58mm) atau 576 titik / 48 kolom (80mm). Printer harus mendukung perintah raster; kompatibilitas dan ukuran nyata bergantung pada model.
+  - **Penjualan beberapa item:** Formulir menyediakan **+ Tambah ke Daftar** dan penghapusan item sebelum disimpan. Tombol **Simpan** menyertakan produk yang masih terisi, atau hanya daftar jika isian produk kosong; seluruh item disimpan atomik sebagai transaksi penjualan terpisah, dengan tanggal, status, pembeli, dan rekening bersama. Tidak ada kelompok permanen; piutang dan stok tetap dicatat per penjualan.
+  - **Akses Cepat:** Aksi **Struk** tersedia pada setiap item riwayat; **Pilih Banyak** memungkinkan transaksi berbeda dipilih menjadi satu struk gabungan tanpa mengubah data. Setelah penjualan baru atau perubahan disimpan, dialog menawarkan **Buka / Cetak Struk** atau **Selesai**. Sakelar lokal **Otomatis Buka Struk Setelah Simpan** (default nonaktif, tidak masuk backup) membuka pratinjau langsung saat aktif.
+- **Perubahan database/migrasi:** SQLite v26 menambahkan kolom `sn` opsional pada tabel `penjualan`. Pengaturan header toko, printer Bluetooth, dan ukuran kertas tetap disimpan di `SharedPreferences`.
+- **Perubahan format backup/kompatibilitas:** Backup v8 menyertakan SN; backup v1–v7 tetap dapat dipulihkan dengan SN kosong.
+- **Package tambahan di `pubspec.yaml`:**
+  - `share_plus` (untuk membagikan file gambar PNG struk ke WhatsApp/aplikasi lain).
+  - `print_bluetooth_thermal` (untuk koneksi dan cetak ESC/POS ke printer thermal Bluetooth 58mm / 80mm).
+- **Target file UI dan logic:**
+  - `lib/struk_toko.dart` (file baru berisi halaman pratinjau struk, pengaturan header/footer toko, konversi gambar PNG `RepaintBoundary`, dan fungsi cetak ESC/POS Bluetooth).
+  - `lib/halaman_utama/tab_toko.dart` (menambahkan tombol ikon Struk/Print pada riwayat penjualan dan dialog konfirmasi setelah simpan penjualan).
+  - `android/app/src/main/AndroidManifest.xml` (menambahkan izin `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, serta `BLUETOOTH`/`BLUETOOTH_ADMIN` untuk Android versi lama).
+  - `lib/label_aplikasi.dart` (penambahan label teks baru dalam bahasa Indonesia `id` dan Inggris `en`).
+- **Tes yang diperlukan:** Widget test pratinjau struk gabungan, pemilihan riwayat, dan penyimpanan daftar; tes database untuk memastikan semua item tersimpan atau seluruh perubahan dibatalkan jika satu item gagal.

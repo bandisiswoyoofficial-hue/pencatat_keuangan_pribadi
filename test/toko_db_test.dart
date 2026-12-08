@@ -18,7 +18,7 @@ void main() {
       await direktori.delete(recursive: true);
     });
 
-    expect(await db.getVersion(), 25);
+    expect(await db.getVersion(), 26);
     final idProduk = await helper.simpanProdukJualan(
       nama: ' Pulsa ',
       hargaModal: 50,
@@ -72,6 +72,9 @@ void main() {
       tanggal: '2026-01-01',
       simpanKeKatalog: false,
     );
+    expect((await helper.ambilPenjualan(tunai))?['produk'], 'Pulsa');
+    expect((await helper.ambilPenjualan(kasbon))?['produk'], 'Token');
+    expect(await helper.ambilPenjualan(-1), isNull);
     expect(await helper.ambilSemuaProdukJualan(), hasLength(1));
     expect(
       (await helper.ambilSemuaProdukJualan()).single['harga_jual_default'],
@@ -128,7 +131,7 @@ void main() {
 
     final cadangan =
         jsonDecode(await helper.buatDataCadangan()) as Map<String, dynamic>;
-    expect(cadangan['versi'], 7);
+    expect(cadangan['versi'], 8);
     expect(cadangan['penjualan'], hasLength(2));
     expect(cadangan['produk_jualan'], hasLength(1));
     await helper.pulihkanDataCadangan(jsonEncode(cadangan));
@@ -168,7 +171,7 @@ void main() {
     await db.execute('DROP TRIGGER gagal_restore');
     expect(await helper.ambilSemuaPenjualan(), hasLength(2));
 
-    await helper.simpanPenjualan(
+    final idDiubah = await helper.simpanPenjualan(
       id: kasbon,
       produk: 'Token baru',
       hargaModal: 220,
@@ -179,6 +182,8 @@ void main() {
       tanggal: '2026-01-03',
       simpanKeKatalog: false,
     );
+    expect(idDiubah, kasbon);
+    expect((await helper.ambilPenjualan(idDiubah))?['produk'], 'Token baru');
     final diubah = (await helper.ambilSemuaTransaksi()).single;
     expect(diubah['id'], tagihan['id']);
     expect(diubah['nominal'], 270);

@@ -16,6 +16,7 @@ import 'ikon_judul_appbar.dart';
 import 'layanan_auto_backup.dart';
 import 'localization.dart';
 import 'pemulihan_pin.dart';
+import 'struk_toko.dart';
 import 'user_account_service.dart';
 
 typedef SimpanPengaturanTampilan = Future<void> Function({
@@ -183,11 +184,52 @@ class _HalamanMenuPenggunaState extends State<HalamanMenuPengguna>
   int _versiFoto = 0;
   late bool _modeToko = widget.modeToko;
   bool _menyimpanModeToko = false;
+  bool _mengaturStruk = false;
+  bool? _otomatisBukaStruk;
+  bool _menyimpanOtomatisStruk = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_muatOtomatisStruk());
+  }
+
+  Future<void> _muatOtomatisStruk() async {
+    try {
+      final nilai = await bacaOtomatisBukaStruk();
+      if (mounted) setState(() => _otomatisBukaStruk = nilai);
+    } catch (error, stack) {
+      debugPrint('Gagal memuat pengaturan buka struk: $error\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text.label('Pengaturan struk otomatis gagal dimuat.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _simpanOtomatisStruk(bool nilai) async {
+    setState(() => _menyimpanOtomatisStruk = true);
+    try {
+      await simpanOtomatisBukaStruk(nilai);
+      if (mounted) setState(() => _otomatisBukaStruk = nilai);
+    } catch (error, stack) {
+      debugPrint('Gagal menyimpan pengaturan buka struk: $error\n$stack');
+      if (mounted) {
+        setState(() => _otomatisBukaStruk = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text.label('Pengaturan struk otomatis gagal disimpan.'),
+          ),
+        );
+        await _muatOtomatisStruk();
+      }
+    } finally {
+      if (mounted) setState(() => _menyimpanOtomatisStruk = false);
+    }
   }
 
   @override
@@ -229,6 +271,16 @@ class _HalamanMenuPenggunaState extends State<HalamanMenuPengguna>
       ),
     );
     if (mounted) setState(() => _versiFoto++);
+  }
+
+  Future<void> _bukaPengaturanStruk() async {
+    if (_mengaturStruk) return;
+    _mengaturStruk = true;
+    try {
+      await tampilkanPengaturanStruk(context);
+    } finally {
+      _mengaturStruk = false;
+    }
   }
 
   Widget _bingkaiMenu(Widget child) {
@@ -284,6 +336,7 @@ class _HalamanMenuPenggunaState extends State<HalamanMenuPengguna>
     final warna = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: warna.inversePrimary,
         title: judulAppBarBerikon(
           Icons.person_outline,
@@ -392,6 +445,28 @@ class _HalamanMenuPenggunaState extends State<HalamanMenuPengguna>
                         }
                       }
                     },
+            ),
+          ),
+          _kartuMenu(
+            key: const Key('menu-pengaturan-struk'),
+            ikon: Icons.receipt_long_outlined,
+            judul: 'Atur Header Struk',
+            keterangan: 'Nama, alamat, HP/WA, dan catatan kaki',
+            onTap: _bukaPengaturanStruk,
+          ),
+          _bingkaiMenu(
+            SwitchListTile(
+              key: const Key('otomatis-buka-struk'),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              secondary: _ikonMenu(Icons.print_outlined),
+              title: const Text.label('Otomatis Buka Struk Setelah Simpan'),
+              value: _otomatisBukaStruk ?? false,
+              onChanged: _otomatisBukaStruk == null || _menyimpanOtomatisStruk
+                  ? null
+                  : _simpanOtomatisStruk,
             ),
           ),
           _kartuMenu(
@@ -805,6 +880,7 @@ class _HalamanAkunPenggunaState extends State<HalamanAkunPengguna> {
       },
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: judulAppBarBerikon(
             Icons.person_outline,
@@ -1146,6 +1222,7 @@ class _HalamanPengaturanNotifikasiState
     final didukung = defaultTargetPlatform == TargetPlatform.android;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.notifications_active_outlined,
           const Text.label('Catat dari notifikasi'),
@@ -1375,6 +1452,7 @@ class _HalamanAturanNotifikasiState extends State<_HalamanAturanNotifikasi> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.rule_outlined,
           const Text.label('Aturan notifikasi'),
@@ -1716,6 +1794,7 @@ class _HalamanPilihAplikasiState extends State<_HalamanPilihAplikasi> {
         .toList();
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.apps_outlined,
           const Text.label('Pilih aplikasi'),
@@ -1866,6 +1945,7 @@ class _HalamanPengaturanTampilanState extends State<HalamanPengaturanTampilan> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.display_settings_outlined,
           const Text.label('Pengaturan tampilan dan bahasa'),
@@ -2208,6 +2288,7 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
     final pinTersimpan = _pinTersimpan;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.security_outlined,
           const Text.label('Pengaturan keamanan'),
@@ -2578,6 +2659,7 @@ class _HalamanCadanganGoogleState extends State<HalamanCadanganGoogle> {
     );
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: judulAppBarBerikon(
           Icons.cloud_upload_outlined,
           const Text.label('Cadangan Google Drive'),

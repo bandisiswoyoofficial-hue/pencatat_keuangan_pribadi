@@ -338,7 +338,7 @@ void main() {
 
     final cadangan =
         jsonDecode(await helper.buatDataCadangan()) as Map<String, dynamic>;
-    expect(cadangan['versi'], 7);
+    expect(cadangan['versi'], 8);
     await helper.pulihkanDataCadangan(jsonEncode(cadangan));
     expect((await produk(fisik))['stok'], 0);
     expect(await saldo(1), 1080);

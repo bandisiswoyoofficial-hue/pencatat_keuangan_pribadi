@@ -103,14 +103,15 @@ void main() {
       );
       await tunggu(() => find.text('Toko').evaluate().isNotEmpty);
       await tester.tap(find.text('Toko').last);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.byKey(const Key('buka-rekap-toko')));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       await tunggu(
         () =>
             find.byKey(const Key('rekap-toko-jumlah')).evaluate().isNotEmpty &&
             nilai('rekap-toko-jumlah') == '3',
       );
+      await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('halaman-rekap-toko')), findsOneWidget);
       expect(nilai('rekap-toko-omzet'), 'Rp 470');

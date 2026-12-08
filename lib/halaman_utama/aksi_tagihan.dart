@@ -167,9 +167,9 @@ extension _AksiTagihan on _HalamanUtamaState {
     }
   }
 
-  Future<void> _hapusTagihanLunas(Map<String, dynamic> item) async {
+  Future<bool> _hapusTransaksiTagihan(Map<String, dynamic> item) async {
     final id = item['id'] as int;
-    if (_menghapusTagihan.contains(id)) return;
+    if (_menghapusTagihan.contains(id)) return false;
     final konfirmasi = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -192,31 +192,49 @@ extension _AksiTagihan on _HalamanUtamaState {
       ),
     );
     if (konfirmasi != true || !mounted || _menghapusTagihan.contains(id)) {
-      return;
+      return false;
     }
 
     _perbaruiTampilan(() => _menghapusTagihan.add(id));
+    var dihapus = false;
     try {
       final hapus = widget.hapusTransaksi ?? _dbHelper.hapusTransaksi;
       final jumlahDihapus = await hapus(id);
       if (jumlahDihapus != 1) {
         throw StateError('Transaksi tidak ditemukan.');
       }
+      dihapus = true;
       _riwayatCicilan.remove(id);
       await _muatDataSetelahPerubahan();
+      return true;
     } on StateError catch (error) {
       if (mounted) {
         _laporkanKesalahanNotifikasi(
-          teksLokal(context, error.message.toString()),
+          dihapus
+              ? 'Transaksi dihapus, tetapi data gagal diperbarui.'
+              : teksLokal(context, error.message.toString()),
         );
       }
     } on DatabaseException {
       if (mounted) {
-        _laporkanKesalahanNotifikasi('Transaksi gagal dihapus. Coba lagi.');
+        _laporkanKesalahanNotifikasi(
+          dihapus
+              ? 'Transaksi dihapus, tetapi data gagal diperbarui.'
+              : 'Transaksi gagal dihapus. Coba lagi.',
+        );
+      }
+    } on PlatformException {
+      if (mounted) {
+        _laporkanKesalahanNotifikasi(
+          dihapus
+              ? 'Transaksi dihapus, tetapi data gagal diperbarui.'
+              : 'Transaksi gagal dihapus. Coba lagi.',
+        );
       }
     } finally {
       if (mounted) _perbaruiTampilan(() => _menghapusTagihan.remove(id));
     }
+    return dihapus;
   }
 
   Future<void> _hapusPembayaranNonCicilan(Map<String, dynamic> item) async {
