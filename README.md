@@ -11,11 +11,16 @@ offline. Lisensi masing-masing tersedia di direktori `assets/fonts/`.
 
 ## Struktur kode
 
-`lib/main.dart` menjalankan aplikasi. Konfigurasi aplikasi berada di
-`lib/aplikasi_keuangan.dart`, sedangkan state dan fitur halaman utama dipisahkan
-ke `lib/halaman_utama.dart` dan berkas-berkas di `lib/halaman_utama/`. Berkas
-fitur menggunakan `part` agar dapat berbagi state privat halaman. Komponen
-bersama dan halaman detail hutang/piutang berada di berkas terpisah di `lib/`.
+`lib/main.dart` menjalankan aplikasi. Struktur kode lainnya:
+
+- `lib/constants/`: label aplikasi dan lokalisasi.
+- `lib/services/`: database, backup, akun, keamanan, dan foto profil lokal.
+- `lib/widgets/`: ikon AppBar dan komponen bersama.
+- `lib/screens/`: konfigurasi aplikasi dan halaman, termasuk
+  `halaman_utama.dart` dan berkas fitur di `halaman_utama/`.
+
+Berkas fitur menggunakan `part` dari `screens/aplikasi_keuangan.dart` agar
+dapat berbagi state privat halaman.
 Tab transaksi harian, hutang, dashboard, dan rekening serta formulir tambah
 transaksi masing-masing memiliki berkas fitur tersendiri. Data tetap tersimpan
 di database SQLite yang sama: transaksi harian dan hutang/piutang dipisahkan
@@ -28,11 +33,11 @@ perangkat untuk kembali ke halaman sebelumnya.
 
 Berkas fitur Toko:
 
-- [`lib/struk_toko.dart`](lib/struk_toko.dart): pratinjau, pengaturan, berbagi
+- [`lib/screens/struk_toko.dart`](lib/screens/struk_toko.dart): pratinjau, pengaturan, berbagi
   PNG, dan cetak struk Bluetooth.
-- [`lib/daftar_produk.dart`](lib/daftar_produk.dart): pengelolaan katalog dan
+- [`lib/screens/daftar_produk.dart`](lib/screens/daftar_produk.dart): pengelolaan katalog dan
   stok produk.
-- [`lib/detail_rekap_toko.dart`](lib/detail_rekap_toko.dart): laporan, grafik,
+- [`lib/screens/detail_rekap_toko.dart`](lib/screens/detail_rekap_toko.dart): laporan, grafik,
   dan peringkat penjualan Toko.
 
 ## Toko
@@ -351,11 +356,11 @@ Google Drive manual.
 ## Menu pengguna dan kunci aplikasi
 
 Isi halaman **Tentang Aplikasi** dapat diubah pada bagian teks di awal file
-[`lib\about_aplikasi.dart`](lib/about_aplikasi.dart), termasuk tanggal rilis,
+[`lib/screens/about_aplikasi.dart`](lib/screens/about_aplikasi.dart), termasuk tanggal rilis,
 email saran, dan ringkasan penambahan serta perbaikan versi 3.0.0. Tanggal yang
 dikosongkan ditampilkan sebagai belum diisi. Terjemahan teks tersebut
 serta label menu, tombol, dan formulir tersedia di
-[`lib\label_aplikasi.dart`](lib/label_aplikasi.dart). Cari teks aslinya, lalu
+[`lib/constants/label_aplikasi.dart`](lib/constants/label_aplikasi.dart). Cari teks aslinya, lalu
 ubah nilai `id` untuk bahasa Indonesia atau `en` untuk bahasa Inggris; jangan
 ubah teks kunci di sebelah kiri. Beberapa label digunakan di beberapa tempat.
 Data transaksi yang tersimpan tidak diubah oleh file label.

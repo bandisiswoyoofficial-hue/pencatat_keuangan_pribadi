@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart' as material;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pencatat_keuangan_pribadi/label_aplikasi.dart';
-import 'package:pencatat_keuangan_pribadi/localization.dart' as lokal;
+import 'package:pencatat_keuangan_pribadi/constants/label_aplikasi.dart';
+import 'package:pencatat_keuangan_pribadi/constants/localization.dart' as lokal;
 
 void main() {
   test('custom label values are selected independently for each language', () {

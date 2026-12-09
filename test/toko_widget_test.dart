@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:pencatat_keuangan_pribadi/app_security.dart';
-import 'package:pencatat_keuangan_pribadi/db_helper.dart';
-import 'package:pencatat_keuangan_pribadi/localization.dart' as lokal;
+import 'package:pencatat_keuangan_pribadi/services/app_security.dart';
+import 'package:pencatat_keuangan_pribadi/services/db_helper.dart';
+import 'package:pencatat_keuangan_pribadi/constants/localization.dart' as lokal;
 import 'package:pencatat_keuangan_pribadi/main.dart';
-import 'package:pencatat_keuangan_pribadi/user_menu.dart';
+import 'package:pencatat_keuangan_pribadi/screens/user_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

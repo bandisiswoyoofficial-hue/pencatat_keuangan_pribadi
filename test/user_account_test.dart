@@ -7,11 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
-import 'package:pencatat_keuangan_pribadi/app_security.dart';
-import 'package:pencatat_keuangan_pribadi/google_drive_backup.dart';
-import 'package:pencatat_keuangan_pribadi/struk_toko.dart';
-import 'package:pencatat_keuangan_pribadi/user_account_service.dart';
-import 'package:pencatat_keuangan_pribadi/user_menu.dart';
+import 'package:pencatat_keuangan_pribadi/services/app_security.dart';
+import 'package:pencatat_keuangan_pribadi/services/google_drive_backup.dart';
+import 'package:pencatat_keuangan_pribadi/screens/struk_toko.dart';
+import 'package:pencatat_keuangan_pribadi/services/user_account_service.dart';
+import 'package:pencatat_keuangan_pribadi/screens/user_menu.dart';
 
 void main() {
   testWidgets(

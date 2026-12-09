@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart' hide Text;
 
-import 'ikon_judul_appbar.dart';
+import '../widgets/ikon_judul_appbar.dart';
 
 import 'package:flutter/services.dart';
 
-import 'app_security.dart';
-import 'google_drive_backup.dart';
-import 'localization.dart';
+import '../services/app_security.dart';
+import '../services/google_drive_backup.dart';
+import '../constants/localization.dart';
 import 'pemulihan_pin.dart';
 
 typedef PembangunHalamanAplikasi = Widget Function(

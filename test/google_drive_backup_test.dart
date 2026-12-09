@@ -5,9 +5,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
-import 'package:pencatat_keuangan_pribadi/db_helper.dart';
-import 'package:pencatat_keuangan_pribadi/foto_profil_lokal.dart';
-import 'package:pencatat_keuangan_pribadi/google_drive_backup.dart';
+import 'package:pencatat_keuangan_pribadi/services/db_helper.dart';
+import 'package:pencatat_keuangan_pribadi/services/foto_profil_lokal.dart';
+import 'package:pencatat_keuangan_pribadi/services/google_drive_backup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

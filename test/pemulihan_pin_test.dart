@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pencatat_keuangan_pribadi/access_gate.dart';
-import 'package:pencatat_keuangan_pribadi/app_security.dart';
-import 'package:pencatat_keuangan_pribadi/pemulihan_pin.dart';
+import 'package:pencatat_keuangan_pribadi/screens/access_gate.dart';
+import 'package:pencatat_keuangan_pribadi/services/app_security.dart';
+import 'package:pencatat_keuangan_pribadi/screens/pemulihan_pin.dart';
 
 class _Penyimpanan implements PenyimpananAman {
   final Map<String, String> data = {};

@@ -1,4 +1,4 @@
-part of 'aplikasi_keuangan.dart';
+part of '../screens/aplikasi_keuangan.dart';
 
 typedef PemuatanTransaksi = Future<List<Map<String, dynamic>>> Function();
 typedef PemuatanAngsuran = Future<List<Map<String, dynamic>>> Function();

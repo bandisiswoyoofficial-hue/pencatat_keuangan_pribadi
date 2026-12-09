@@ -16,17 +16,17 @@ import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'access_gate.dart';
-import 'app_security.dart';
-import 'db_helper.dart';
-import 'google_drive_backup.dart';
-import 'layanan_auto_backup.dart';
-import 'ikon_judul_appbar.dart';
-import 'localization.dart';
+import '../services/app_security.dart';
+import '../services/db_helper.dart';
+import '../services/google_drive_backup.dart';
+import '../services/layanan_auto_backup.dart';
+import '../widgets/ikon_judul_appbar.dart';
+import '../constants/localization.dart';
 import 'struk_toko.dart';
-import 'user_account_service.dart';
+import '../services/user_account_service.dart';
 import 'user_menu.dart';
 
-part 'komponen_bersama.dart';
+part '../widgets/komponen_bersama.dart';
 part 'bukti_pembayaran.dart';
 part 'detail_hutang_piutang.dart';
 part 'daftar_produk.dart';

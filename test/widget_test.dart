@@ -10,16 +10,16 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:pencatat_keuangan_pribadi/app_security.dart';
-import 'package:pencatat_keuangan_pribadi/about_aplikasi.dart';
-import 'package:pencatat_keuangan_pribadi/db_helper.dart';
-import 'package:pencatat_keuangan_pribadi/google_drive_backup.dart';
-import 'package:pencatat_keuangan_pribadi/label_aplikasi.dart';
-import 'package:pencatat_keuangan_pribadi/layanan_auto_backup.dart';
+import 'package:pencatat_keuangan_pribadi/services/app_security.dart';
+import 'package:pencatat_keuangan_pribadi/screens/about_aplikasi.dart';
+import 'package:pencatat_keuangan_pribadi/services/db_helper.dart';
+import 'package:pencatat_keuangan_pribadi/services/google_drive_backup.dart';
+import 'package:pencatat_keuangan_pribadi/constants/label_aplikasi.dart';
+import 'package:pencatat_keuangan_pribadi/services/layanan_auto_backup.dart';
 import 'package:pencatat_keuangan_pribadi/main.dart';
-import 'package:pencatat_keuangan_pribadi/user_account_service.dart';
-import 'package:pencatat_keuangan_pribadi/user_menu.dart';
-import 'package:pencatat_keuangan_pribadi/localization.dart' as lokal;
+import 'package:pencatat_keuangan_pribadi/services/user_account_service.dart';
+import 'package:pencatat_keuangan_pribadi/screens/user_menu.dart';
+import 'package:pencatat_keuangan_pribadi/constants/localization.dart' as lokal;
 
 Future<void> _konfirmasiJikaMuncul(WidgetTester tester) async {
   final tombol = find.byKey(const Key('konfirmasi-pembayaran'));

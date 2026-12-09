@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:package_info_plus/package_info_plus.dart';
 
-import 'ikon_judul_appbar.dart';
-import 'localization.dart';
+import '../widgets/ikon_judul_appbar.dart';
+import '../constants/localization.dart';
 
 // Ubah teks berikut untuk mengisi halaman Tentang Aplikasi.
 const namaAplikasi = 'Aplikasi Pencatat Keuangan Pribadi';

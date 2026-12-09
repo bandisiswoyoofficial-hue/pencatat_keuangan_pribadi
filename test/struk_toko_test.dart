@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:pencatat_keuangan_pribadi/struk_toko.dart';
-import 'package:pencatat_keuangan_pribadi/user_account_service.dart';
+import 'package:pencatat_keuangan_pribadi/screens/struk_toko.dart';
+import 'package:pencatat_keuangan_pribadi/services/user_account_service.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
